@@ -943,16 +943,11 @@ trait spawnHelper
 
     private function createZoneSpawns() : void              // [zoneId1, zoneId2, ..]             for locations-column in listview
     {
-        // aowow - custom: no areaX/areaY filter here (upstream: areaX > 0 AND areaY > 0) - unlike the other spawnHelper queries, this one only
-        // needs a known areaId, not a drawable point (see spawns.ss.php's transformPoint() fallback,
-        // which writes areaX = areaY = 0 when a map has no WorldMapArea/DungeonMap floor data to project
-        // into, e.g. most instances). Keeping those rows means instance-only npcs/objects still get a
-        // zone/instance name in the listview Location column and meta description, even with no map to draw.
         $res = DB::Aowow()->selectCol(
            'SELECT `typeId` AS ARRAY_KEY, GROUP_CONCAT(`areaId` ORDER BY `n` DESC)
-            FROM (SELECT `typeId`, `areaId`, COUNT(1) AS "n" FROM %n WHERE `typeId` IN %in GROUP BY `typeId`, `areaId`) x
+            FROM (SELECT `typeId`, `areaId`, COUNT(1) AS "n" FROM %n WHERE `typeId` IN %in AND (`flags` & %i) = 0 GROUP BY `typeId`, `areaId`) x
             GROUP BY `typeId`',
-            $this->spawnsTable, $this->getfoundIDs()
+            $this->spawnsTable, $this->getfoundIDs(), SPAWNTYPE_TELEPORTER_DEST
         ) ?: [];
 
         foreach ($res as &$r)
