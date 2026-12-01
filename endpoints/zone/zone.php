@@ -665,10 +665,6 @@ class ZoneBaseResponse extends TemplateResponse implements ICache
             }
         }
 
-        // tab: entry requirements - access_requirement of the instance map, per difficulty; a continent has none
-        if (!in_array($mapId, [0, 1, 530, 571]) && ($tab = AccessRequirements::getListview($this, [$mapId])))
-            $this->lvTabs->addListviewTab($tab);
-
         // tab: Dungeon Finder rewards - `lfg_dungeon_rewards`, the quest a completed run hands out per level bracket, which was read nowhere
         if ($lfg && ($rewards = self::getLFGRewards($lfg['id'])))
         {
@@ -1137,6 +1133,10 @@ class ZoneBaseResponse extends TemplateResponse implements ICache
             ), 'poi', 'poi'));
         }
         // aowow - custom end
+
+        // tab: entry requirements - access_requirement of the instance map, per difficulty; a continent has none
+        if (!in_array($mapId, [0, 1, 530, 571]) && ($tab = AccessRequirements::getListview($this, [$mapId])))
+            $this->lvTabs->addListviewTab($tab);
     }
 
     private function addMoveLocationMenu(int $_parentArea, int $parentFloor) : void
