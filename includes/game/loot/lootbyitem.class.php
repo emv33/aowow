@@ -295,21 +295,16 @@ class LootByItem extends Loot
         if ($npc->error)
             return false;
 
-        $srcData = $npc->getListviewData();
-        $this->storeJSGlobals($npc->getJSGlobals(GLOBALINFO_SELF | GLOBALINFO_RELATED));
-
-        // aowow - custom start: a difficulty version is shown as its parent, found through the version's own parentId
-        // (upstream: looked up parents by difficultyEntryN IN loot ids and dropped the parents' own loot rows,
-        //  missing versions that share their parent's loot id or use a loot id that is no creature entry)
-        $parentData = [];
-        $parentIds  = [];
+        // difficulty versions are displayed as their base version
+        // resolve them by creature id; loot ids are not guaranteed to match it and may be shared between creatures
+        $parentIds = [];
         foreach ($npc->iterate() as $__)
-            if ($_ = $npc->getField('parentId'))
-                $parentIds[] = $_;
+            if ($p = $npc->getField('parentId'))
+                $parentIds[$p] = $p;
 
         if ($parentIds)
         {
-            $parentObj = new CreatureList(array(['id', array_unique($parentIds)]));
+            $parentObj = new CreatureList(array(['id', array_values($parentIds)]));
             if (!$parentObj->error)
             {
                 $this->storeJSGlobals($parentObj->getJSGlobals());
@@ -317,13 +312,20 @@ class LootByItem extends Loot
             }
         }
 
-        // staff see every version in a row of its own; everyone else gets one row per parent and identical drop
+        $srcData = $npc->getListviewData();
+        $this->storeJSGlobals($npc->getJSGlobals(GLOBALINFO_SELF | GLOBALINFO_RELATED));
+
+        // aowow - custom start: staff see every version in a row of its own; everyone else gets one row per parent and identical drop
+        // (upstream: skips a parent that a version already stands in for and lists each parent/loot id once, keeping the first version's modes)
         $separate = User::canSee(U_GROUP_STAFF);
         $merged   = [];                                     // [tab-parent-modeKind-drop => &row]
         // aowow - custom end
 
         foreach ($npc->iterate() as $__)
         {
+            $shownId = isset($parentData[$npc->getField('parentId')]) ? $npc->getField('parentId') : $npc->id;
+            $lootId  = $npc->getField($dbField);
+
             if ($tabId == self::NPC_SKINNED)
                 $tabRef = match(true)
                 {
@@ -335,7 +337,7 @@ class LootByItem extends Loot
 
             [, &$data, , , &$extraCols, ,] = $this->listviewTabs[$tabRef ?? $tabId];
 
-            $row = array_merge($parentData[$npc->getField('parentId')] ?? $srcData[$npc->id], $result[$npc->getField($dbField)]);
+            $row = array_merge($parentData[$shownId] ?? $srcData[$npc->id], $result[$lootId]);
 
             // aowow - custom start: each version drops in its own modes, not the parent's
             $modes = $npc->getModes();
@@ -343,7 +345,7 @@ class LootByItem extends Loot
                 $row['id'] = $npc->id;                      // keeps its own id, as the parent's would repeat across rows
             else
             {
-                $key = ($tabRef ?? $tabId).'-'.$row['id'].'-'.($modes[0] ?? '').'-'.serialize($result[$npc->getField($dbField)]);
+                $key = ($tabRef ?? $tabId).'-'.$row['id'].'-'.($modes[0] ?? '').'-'.serialize($result[$lootId]);
                 if (isset($merged[$key]))
                 {
                     if ($modes)
