@@ -350,9 +350,12 @@ class ZoneBaseResponse extends TemplateResponse implements ICache
 
         $questsLV = $rewardsLV = $oQuestIds = $cQuestIds = $startEndMap = [];
 
+        // aowow - custom: also items dropped by npcs/objects spawned in this zone, with or without a drawable point (upstream: moreZoneId only)
         $zoneItems = DB::Aowow()->selectCol(
-           'SELECT src.`typeId` AS ARRAY_KEY, i.`startQuest` FROM ::source src LEFT JOIN ::items i ON src.`typeId` = i.`id` WHERE src.`src2` IS NOT NULL AND src.`type` = %i AND src.`moreZoneId` = %i',
-            Type::ITEM, $this->typeId
+           'SELECT src.`typeId` AS ARRAY_KEY, i.`startQuest` FROM ::source src LEFT JOIN ::items i ON src.`typeId` = i.`id` WHERE src.`src2` IS NOT NULL AND src.`type` = %i AND (src.`moreZoneId` = %i OR (src.`moreType` = %i AND src.`moreTypeId` IN %in) OR (src.`moreType` = %i AND src.`moreTypeId` IN %in))',
+            Type::ITEM,   $this->typeId,
+            Type::NPC,    $creatureSpawns->getFoundIDs() ?: [0],
+            Type::OBJECT, $objectSpawns->getFoundIDs()   ?: [0]
         );
 
         foreach ($objectSpawns->iterate() as $entry)
