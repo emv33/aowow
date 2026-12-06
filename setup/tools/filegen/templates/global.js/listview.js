@@ -521,7 +521,7 @@ Listview.prototype = {
 
         this.createBands();
 
-        if (this.customFilter != null)
+        if (this.customFilter != null || this.getSearchText()) // aowow - custom: also apply a quick search restored from the url (upstream: customFilter only)
             this.updateFilters();
 
         this.updateNav();
@@ -728,7 +728,7 @@ Listview.prototype = {
         if (this.searchable)
         {
             var
-                FI_FUNC = this.updateFilters.bind(this, true),
+                FI_FUNC = function() { this.updateFilters(true); this.updatePound(); }.bind(this), // aowow - custom: keep the quick search in the url (upstream: updateFilters only)
                 FI_PH   = (this._truncated ? LANG.lvsearchdisplayedresults : LANG.lvsearchresults),
                 sp      = $WH.ce('span'),
                 em      = $WH.ce('em'),
@@ -756,6 +756,7 @@ Listview.prototype = {
 
             input.setAttribute('type', 'text');
             input.placeholder = FI_PH;
+            input.value = this.poundSearch || '';   // aowow - custom: quick search restored from the url
             input.style.width = (this._truncated ? '19em' : '15em');
             g_onAfterTyping(input, FI_FUNC, this.searchDelay);
 
@@ -1783,6 +1784,17 @@ Listview.prototype = {
             _ = _.substr(n + 1);
         }
 
+        // aowow - custom start: quick search text, appended to the pound after a '~'
+        var s = _.indexOf('~');
+        if (s != -1)
+        {
+            try { this.poundSearch = decodeURIComponent(_.substr(s + 1)); }
+            catch (e) { }
+
+            _ = _.substr(0, s);
+        }
+        // aowow - custom end
+
         var num = parseInt(_);
         if (!isNaN(num))
         {
@@ -2065,8 +2077,27 @@ Listview.prototype = {
         if (this.poundable != 2 && this.sort.length)
             buffer += ('+' + this.sort.join('+')).replace(/\+\-/g, '-');
 
+        // aowow - custom start: quick search text; encodeURIComponent escapes ':', so the pound stays the hash's last segment
+        var search = this.getSearchText();
+        if (search)
+            buffer += '~' + encodeURIComponent(search);
+        // aowow - custom end
+
         return buffer;
     },
+
+    // aowow - custom start
+    getSearchText: function()
+    {
+        if (!this.searchable)
+            return '';
+
+        if (this.quickSearchBox)
+            return $WH.trim(this.quickSearchBox.value);
+
+        return $WH.trim(this.poundSearch || '');
+    },
+    // aowow - custom end
 
     getCheckedRows: function()
     {
