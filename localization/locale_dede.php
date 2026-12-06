@@ -2014,6 +2014,7 @@ $lang = array(
         'classification'=> "Einstufung: %s",
         'petFamily'     => "Tierart: ",
         'react'         => "Reaktion: %s",
+        'reactTo'       => ['A' => [1 => "Freundlich zur Allianz", 0 => "Neutral zur Allianz", -1 => "Feindselig zur Allianz"], 'H' => [1 => "Freundlich zur Horde", 0 => "Neutral zur Horde", -1 => "Feindselig zur Horde"]],
         'worth'         => "Wert: %s",
         'unkPosition'   => "Der Aufenthaltsort dieses NPCs ist nicht bekannt.",
         'difficultyPH'  => 'Dieser NPC ist ein Platzhalter für einen anderen Modus von <a href="?npc=%1$d">%2$s</a>.',

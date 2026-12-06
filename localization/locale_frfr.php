@@ -2015,6 +2015,7 @@ $lang = array(
         'classification'=> "Classification : %s",
         'petFamily'     => "Familier : ",
         'react'         => "Réaction : %s",
+        'reactTo'       => ['A' => [1 => "Amical envers l'Alliance", 0 => "Neutre envers l'Alliance", -1 => "Hostile envers l'Alliance"], 'H' => [1 => "Amical envers la Horde", 0 => "Neutre envers la Horde", -1 => "Hostile envers la Horde"]],
         'worth'         => "Vaut : %s",
         'unkPosition'   => "L'emplacement de ce PNJ est inconnu.",
         'difficultyPH'  => 'Ce PNJ est un espace réservé pour un autre mode de difficulté <a href="?npc=%1$d">%2$s</a>.',

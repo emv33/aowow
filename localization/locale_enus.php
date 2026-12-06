@@ -2015,6 +2015,7 @@ $lang = array(
         'classification'=> "Classification: %s",
         'petFamily'     => "Pet familiy: ",
         'react'         => "React: %s",
+        'reactTo'       => ['A' => [1 => "Friendly to Alliance", 0 => "Neutral to Alliance", -1 => "Hostile to Alliance"], 'H' => [1 => "Friendly to Horde", 0 => "Neutral to Horde", -1 => "Hostile to Horde"]],
         'worth'         => "Worth: %s",
         'unkPosition'   => "The location of this NPC is unknown.",
         'difficultyPH'  => 'This NPC is a placeholder for a different mode of <a href="?npc=%1$d">%2$s</a>.',

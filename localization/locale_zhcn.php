@@ -2015,6 +2015,7 @@ $lang = array(
         'classification'=> "分类：%s",
         'petFamily'     => "宠物家族：",
         'react'         => "反应：%s",
+        'reactTo'       => ['A' => [1 => "对联盟友好", 0 => "对联盟中立", -1 => "对联盟敌对"], 'H' => [1 => "对部落友好", 0 => "对部落中立", -1 => "对部落敌对"]],
         'worth'         => "价值：%s",
         'unkPosition'   => "这个NPC的位置未知。",
         'difficultyPH'  => '这个NPC是不同模式下的占位符，是 <a href="?npc=%1$d">%2$s</a>.',
