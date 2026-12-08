@@ -2279,6 +2279,16 @@ $lang = array(
         ),
         'bgTeamSize'    => "Players per team",
         'mountsAllowed' => "Mounts can be used here",
+        'noDuels'       => "Dueling not allowed",              // aowow - custom start: AreaTable.dbc flags
+        'ffaPvP'        => "Free-for-all PvP",
+        'capital'       => "Capital city: rested everywhere, the other faction is flagged for PvP",
+        'restArea'      => "Rest area (%s)",
+        'noFly'         => "No-fly zone",
+        'flyable'       => "Flying mounts can be used here",
+        'flyableReq'    => "Flying mounts can be used here with [spell=%d]",
+        'indoors'       => "Indoors",
+        'hearthAndRez'  => "Hearth and resurrect available",
+        'noZoneChannels' => "No zone chat channels",           // aowow - custom end
         'enteredFrom'   => "Entered from",
         'instanceScript' => "Instance script",
         'bgBracketServer' => "Level bracket (server)",

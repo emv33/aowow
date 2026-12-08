@@ -13,12 +13,15 @@ class ZonesBaseResponse extends TemplateResponse implements ICache
     protected  int    $type       = Type::ZONE;
     protected  int    $cacheType  = CACHE_TYPE_LIST_PAGE;
 
-    protected  string $template   = 'list-page-generic';
+    protected  string $template   = 'zones';              // aowow - custom: filter form (upstream: list-page-generic)
     protected  string $pageName   = 'zones';
     protected ?int    $activeTab  = parent::TAB_DATABASE;
     protected  array  $breadcrumb = [0, 6];
 
-    protected  array  $scripts    = [[SC_JS_FILE, 'js/ShowOnMap.js']];
+    protected  array  $scripts    = [[SC_JS_FILE, 'js/ShowOnMap.js'], [SC_JS_FILE, 'js/filters.js']];  // aowow - custom: filters.js
+    protected  array  $expectedGET = array(                // aowow - custom
+        'filter' => ['filter' => FILTER_CALLBACK, 'options' => [self::class, 'sanitizeFilter']]
+    );
     protected  array  $validCats  = [true, true, [0, 1, 2], [0, 1, 2], false, false, true, false, true, true, true];
 
     public ?array $map = null;
@@ -28,6 +31,20 @@ class ZonesBaseResponse extends TemplateResponse implements ICache
         $this->getCategoryFromUrl($rawParam);
 
         parent::__construct($rawParam);
+
+        // aowow - custom start: filter
+        if ($this->category)
+            $this->subCat = '='.implode('.', $this->category);
+
+        $this->filter = new ZoneListFilter($this->_get['filter'] ?? '', ['parentCats' => $this->category]);
+        if ($this->filter->shouldReload)
+        {
+            $_SESSION['error']['fi'] = $this->filter::class;
+            $get = $this->filter->buildGETParam();
+            $this->forward('?' . $this->pageName . $this->subCat . ($get ? '&filter=' . $get : ''));
+        }
+        $this->filterError = $this->filter->error;
+        // aowow - custom end
     }
 
     protected function generate() : void
@@ -86,6 +103,14 @@ class ZonesBaseResponse extends TemplateResponse implements ICache
                     break;
             }
         }
+
+        // aowow - custom start: filter
+        if ($_ = $this->filter->getConditions())
+            $conditions[] = $_;
+
+        if ($fiQuery = $this->filter->buildGETParam())
+            $this->fiMenuExtension = $fiQuery;
+        // aowow - custom end
 
         $zones = new ZoneList($conditions);
 

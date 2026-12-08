@@ -1202,6 +1202,51 @@ var fi_filters = {
         { id: 1, name: 'sepgeneral'             },
         { id: 2, name: 'id',       type: 'num'  },
         { id: 3, name: 'credit',   type: 'num'  }
+    ],
+
+    zones: [
+        { id: 1,    name: 'sepgeneral'                          },
+        { id: 2,    name: 'id',                type: 'num'      },
+        { id: 3,    name: 'mapid',             type: 'num'      },
+        { id: 4,    name: 'subzone',           type: 'yn'       },
+
+        { id: 9999, name: 'sepserverflags'                      },
+        { id: 10,   name: 'allowsduels',       type: 'yn'       },
+        { id: 11,   name: 'ffapvp',            type: 'yn'       },
+        { id: 12,   name: 'sanctuary',         type: 'yn'       },
+        { id: 13,   name: 'capital',           type: 'yn'       },
+        { id: 14,   name: 'restalliance',      type: 'yn'       },
+        { id: 15,   name: 'resthorde',         type: 'yn'       },
+        { id: 16,   name: 'flyable',           type: 'yn'       },
+        { id: 17,   name: 'noflyzone',         type: 'yn'       },
+        { id: 18,   name: 'indoors',           type: 'yn'       },
+        { id: 19,   name: 'autorez',           type: 'yn'       },
+        { id: 20,   name: 'hearthandrez',      type: 'yn'       },
+        { id: 21,   name: 'wintergrasp',       type: 'yn'       },
+        { id: 22,   name: 'cityflag',          type: 'yn'       },
+        { id: 23,   name: 'nozonechannels',    type: 'yn'       },
+        { id: 24,   name: 'expansionarea',     type: 'yn'       },
+        { id: 25,   name: 'flaginside',        type: 'yn'       },
+        { id: 26,   name: 'flagoutside',       type: 'yn'       },
+
+        { id: 9998, name: 'sepotherflags'                       },
+        { id: 30,   name: 'flagunk0',          type: 'yn'       },
+        { id: 31,   name: 'flagunk1',          type: 'yn'       },
+        { id: 32,   name: 'flagunk2',          type: 'yn'       },
+        { id: 33,   name: 'flagunk3',          type: 'yn'       },
+        { id: 34,   name: 'flagslavecapital2', type: 'yn'       },
+        { id: 35,   name: 'flagcity',          type: 'yn'       },
+        { id: 36,   name: 'flagunused1',       type: 'yn'       },
+        { id: 37,   name: 'flagoutland2',      type: 'yn'       },
+        { id: 38,   name: 'flagoutdoorpvp',    type: 'yn'       },
+        { id: 39,   name: 'flagunused2',       type: 'yn'       },
+        { id: 40,   name: 'flagcontested',     type: 'yn'       },
+        { id: 41,   name: 'flagunk4',          type: 'yn'       },
+        { id: 42,   name: 'flaglowlevel',      type: 'yn'       },
+        { id: 43,   name: 'flagtown',          type: 'yn'       },
+
+        { id: 9997, name: 'sepstaffonly',                      staffonly: true },
+        { id: 50,   name: 'flags',             type: 'flags',  staffonly: true }
     ]
 
     // end aowow custom

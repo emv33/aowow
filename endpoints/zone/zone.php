@@ -102,6 +102,14 @@ class ZoneBaseResponse extends TemplateResponse implements ICache
         if ($this->subject->getField('flags') & AREA_FLAG_NEED_FLY && !$_parentArea)
             $infobox[] = Lang::zone('autoRez');
 
+        // aowow - custom start: area flags the core acts on
+        // most are read off the area a player stands in (Player::UpdateArea, Spell::EffectDuel, ...), so a subzone carries its own;
+        // AREA_FLAG_CAPITAL is only ever read off the zone (Player::UpdateZone)
+        if (!$_continent)
+            foreach ($this->getAreaFlagLines(!$_parentArea) as $line)
+                $infobox[] = $line;
+        // aowow - custom end
+
         // Level
         if ($_ = $this->subject->getField('levelMin'))
         {
@@ -1240,6 +1248,62 @@ class ZoneBaseResponse extends TemplateResponse implements ICache
     // aowow - custom start: BattlemasterList.dbc / LFGDungeons.dbc lookups
     // both tables are written by the `zones` setup step and stay in the aowow DB unless setup ran
     // with --delete, so every one of these guards the table before touching it
+
+    // aowow - custom
+    /** infobox lines for the AreaTable.dbc flags TrinityCore reads; only the exceptions get a line */
+    private function getAreaFlagLines(bool $isZone) : array
+    {
+        $flags    = $this->subject->getField('flags');
+        $mapId    = $this->subject->getField('mapIdBak');
+        $lines    = [];
+
+        // Spell::EffectDuel - both duelists must stand in an area with the flag
+        if (!($flags & AREA_FLAG_ALLOW_DUELS))
+            $lines[] = Lang::zone('noDuels');
+
+        // Player::UpdateArea - IsInFFAPvPArea
+        if ($flags & AREA_FLAG_ARENA)
+            $lines[] = Lang::zone('ffaPvP');
+
+        // Player::UpdateZone - rested in the whole zone, and players of the other faction are hostile there even on a PvE realm
+        if ($isZone && $flags & AREA_FLAG_CAPITAL)
+            $lines[] = Lang::zone('capital');
+
+        // Player::UpdateArea - REST_FLAG_IN_FACTION_AREA
+        $rest = ($flags & AREA_FLAG_REST_ZONE_ALLIANCE ? SIDE_ALLIANCE : 0) | ($flags & AREA_FLAG_REST_ZONE_HORDE ? SIDE_HORDE : 0);
+        if ($rest)
+            $lines[] = Lang::zone('restArea', [Lang::concat(array_filter([SIDE_ALLIANCE, SIDE_HORDE], fn($s) => $rest & $s), callback: fn($s) => Lang::game('si', $s))]);
+
+        // Spell::CheckCast - SPELL_AURA_FLY / SPELL_AURA_MOD_INCREASE_MOUNTED_FLIGHT_SPEED fail with SPELL_FAILED_NOT_HERE
+        if ($flags & AREA_FLAG_NO_FLY_ZONE)
+            $lines[] = Lang::zone('noFly');
+        // SpellInfo::CheckLocation - SPELL_ATTR4_CAST_ONLY_IN_OUTLAND (flying mounts) needs AreaTableEntry::IsFlyable()
+        else if (ZoneList::isFlyable($flags, $mapId))
+        {
+            // Player::CanFlyInZone - Northrend also needs Cold Weather Flying
+            if ($mapId == 571)
+            {
+                $lines[] = Lang::zone('flyableReq', [ZoneList::SPELL_COLD_WEATHER_FLYING]);
+                $this->extendGlobalIds(Type::SPELL, ZoneList::SPELL_COLD_WEATHER_FLYING);
+            }
+            else
+                $lines[] = Lang::zone('flyable');
+        }
+
+        // Map::GetFullTerrainStatusForPosition - outside of any WMO the area decides indoors / outdoors
+        if (ZoneList::isIndoors($flags))
+            $lines[] = Lang::zone('indoors');
+
+        // WorldSession::HandleHearthAndResurrect
+        if ($flags & AREA_FLAG_WINTERGRASP_2)
+            $lines[] = Lang::zone('hearthAndRez');
+
+        // Player::CanJoinConstantChannelInZone - zone dependent channels (General, LocalDefense, ...)
+        if ($flags & AREA_FLAG_ARENA_INSTANCE)
+            $lines[] = Lang::zone('noZoneChannels');
+
+        return $lines;
+    }
 
     private static function hasTable(string $tbl, bool $aowow = true) : bool
     {
