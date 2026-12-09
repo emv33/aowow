@@ -429,7 +429,7 @@ class ObjectBaseResponse extends TemplateResponse implements ICache
                 }
             }
             else if (!$hasEntryAI)
-                trigger_error('Gameobject has `AIName`: SmartGameObjectAI set in template but no SmartAI defined.');
+                Log::info('Gameobject has `AIName`: SmartGameObjectAI set in template but no SmartAI defined.');
         }
 
         // aowow - custom start: gossip menus

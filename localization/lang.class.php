@@ -129,9 +129,9 @@ class Lang
         if (($x = self::exist($prop, ...$args)) !== null)
             return self::vspf($x, $vspfArgs);
 
-        $dbt  = debug_backtrace()[0];
+        $dbt  = current(debug_backtrace(limit: 1));
         $file = explode(DIRECTORY_SEPARATOR, $dbt['file']);
-        trigger_error('Lang - undefined property Lang::$'.$prop.'[\''.implode('\'][\'', $args).'\'], called in '.array_pop($file).':'.$dbt['line'], E_USER_WARNING);
+        Log::warn('undefined property Lang::$'.$prop, $args, ', called in '.array_pop($file).':'.$dbt['line']);
 
         return null;
     }
@@ -265,14 +265,14 @@ class Lang
 
         if (!isset(self::$$prop))
         {
-            trigger_error('Lang::sort - tried to use undefined property Lang::$'.$prop, E_USER_WARNING);
+            Log::warn('tried to use undefined property Lang::$'.$prop);
             return;
         }
 
         $var = &self::$$prop;
         if (!isset($var[$group]))
         {
-            trigger_error('Lang::sort - tried to use undefined property Lang::$'.$prop.'[\''.$group.'\']', E_USER_WARNING);
+            Log::warn("tried to use undefined property Lang::$".$prop."['".$group."']");
             return;
         }
 
@@ -631,7 +631,7 @@ class Lang
             $ref = &self::$$prop[$src];
         else
         {
-            trigger_error('Lang::formatTime - tried to access undefined property Lang::$'.$prop, E_USER_WARNING);
+            Log::warn('tried to access undefined property Lang::$'.$prop);
             return '';
         }
 

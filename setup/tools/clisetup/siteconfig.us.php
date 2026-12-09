@@ -110,7 +110,7 @@ CLISetup::registerUtility(new class extends UtilityScript
 
             if ($hasEmpty)
             {
-                CLI::write('please configure the required empty settings', CLI::LOG_WARN);
+                CLI::write('please configure the required empty settings', Log::LEVEL_WARN);
                 CLI::write();
             }
 
@@ -127,13 +127,13 @@ CLISetup::registerUtility(new class extends UtilityScript
                 else if ($idx >= 0 && $idx < $sumNum)
                     $this->showEditConfig($cfgList[$idx] ?? '');
                 else
-                    CLI::write('invalid selection', CLI::LOG_ERROR);
+                    CLI::write('invalid selection', Log::LEVEL_ERROR);
 
                 CLI::write();
             }
             else
             {
-                CLI::write('leaving site configuration...', CLI::LOG_INFO);
+                CLI::write('leaving site configuration...', Log::LEVEL_INFO);
                 CLI::write();
                 break;
             }
@@ -152,7 +152,7 @@ CLISetup::registerUtility(new class extends UtilityScript
         if (CLI::read($setting, $uiSetting) && $uiSetting)
             $this->doNew($uiSetting['key'], $uiSetting['val']);
         else
-            CLI::write('edit canceled! returning to list...', CLI::LOG_INFO);
+            CLI::write('edit canceled! returning to list...', Log::LEVEL_INFO);
     }
 
     private function showEditConfig(string $key) : void
@@ -205,7 +205,7 @@ CLISetup::registerUtility(new class extends UtilityScript
             }
             else
             {
-                CLI::write('edit canceled! returning to list...', CLI::LOG_INFO);
+                CLI::write('edit canceled! returning to list...', Log::LEVEL_INFO);
                 break;
             }
         }
@@ -268,18 +268,18 @@ CLISetup::registerUtility(new class extends UtilityScript
 
                 if ($err = Cfg::set($key, $val, $this->updScripts))
                 {
-                    CLI::write($err, CLI::LOG_ERROR);
+                    CLI::write($err, Log::LEVEL_ERROR);
                     continue;
                 }
                 else
                 {
-                    CLI::write('setting updated', CLI::LOG_OK);
+                    CLI::write('setting updated', Log::LEVEL_OK);
                     return true;
                 }
             }
             else
             {
-                CLI::write('edit canceled! returning to selection...', CLI::LOG_INFO);
+                CLI::write('edit canceled! returning to selection...', Log::LEVEL_INFO);
                 return false;
             }
         }
@@ -289,11 +289,11 @@ CLISetup::registerUtility(new class extends UtilityScript
     {
         if ($err = Cfg::reset($key, $this->updScripts))
         {
-            CLI::write($err, CLI::LOG_ERROR);
+            CLI::write($err, Log::LEVEL_ERROR);
             return false;
         }
 
-        CLI::write('default value restored', CLI::LOG_OK);
+        CLI::write('default value restored', Log::LEVEL_OK);
         return true;
     }
 
@@ -301,11 +301,11 @@ CLISetup::registerUtility(new class extends UtilityScript
     {
         if ($err = Cfg::add($key, $val))
         {
-            CLI::write($err, CLI::LOG_ERROR);
+            CLI::write($err, Log::LEVEL_ERROR);
             return false;
         }
 
-        CLI::write('new php configuration added', CLI::LOG_OK);
+        CLI::write('new php configuration added', Log::LEVEL_OK);
         return true;
     }
 
@@ -313,11 +313,11 @@ CLISetup::registerUtility(new class extends UtilityScript
     {
         if ($err = Cfg::delete($key))
         {
-            CLI::write($err, CLI::LOG_ERROR);
+            CLI::write($err, Log::LEVEL_ERROR);
             return false;
         }
 
-        CLI::write('php setting deleted: '.$key, CLI::LOG_OK);
+        CLI::write('php setting deleted: '.$key, Log::LEVEL_OK);
         return true;
     }
 
@@ -416,7 +416,7 @@ CLISetup::registerUtility(new class extends UtilityScript
                 {
                     if ($resp == self::HTTP_STATUS_MOVED_PERM || $resp == self::HTTP_STATUS_MOVED_TEMP)
                     {
-                        CLI::write('self test received status '.CLI::bold($resp).' (page moved) for '.$conf.', pointing to: '.$protocol.$host.$testFile, CLI::LOG_WARN);
+                        CLI::write('self test received status '.CLI::bold($resp).' (page moved) for '.$conf.', pointing to: '.$protocol.$host.$testFile, Log::LEVEL_WARN);
                         if (!CLI::read(['x' => ['should '.CLI::bold($conf).' be set to '.CLI::bold($host).' and force_ssl be updated? (y/n)', true, true, '/y|n/i']], $uiN) || !$uiN || strtolower($uiN['x']) == 'n')
                             $error[] = ' * '.$protocol.$host.$testFile.' ['.$resp.']';
                         else

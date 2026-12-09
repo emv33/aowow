@@ -817,13 +817,13 @@ class Conditions
 
             if (!isset(self::$source[$r['SourceTypeOrReferenceId']]))
             {
-                trigger_error('Conditions: skipping condition with unknown SourceTypeOrReferenceId #'.$r['SourceTypeOrReferenceId'], E_USER_WARNING);
+                Log::info('skipping condition with unknown SourceTypeOrReferenceId #'.$r['SourceTypeOrReferenceId']);
                 continue;
             }
 
             if (!isset(self::$conditions[$r['ConditionTypeOrReference']]))
             {
-                trigger_error('Conditions: skipping condition with unknown ConditionTypeOrReference #'.$r['ConditionTypeOrReference'], E_USER_WARNING);
+                Log::info('skipping condition with unknown ConditionTypeOrReference #'.$r['ConditionTypeOrReference']);
                 continue;
             }
 
@@ -941,7 +941,7 @@ class Conditions
         }
         else
         {
-            trigger_error('Conditions - CONDITION_MAPID has invalid mapId #'.$cVal1, E_USER_WARNING);
+            Log::info('CONDITION_MAPID has invalid mapId #'.$cVal1);
             return false;
         }
 
@@ -996,7 +996,7 @@ class Conditions
     {
         if (!$sGroup)
         {
-            trigger_error('Conditions::lootToNpc - skipping reference to creature_loot_template entry 0', E_USER_WARNING);
+            Log::info('skipping reference to creature_loot_template entry 0');
             return false;
         }
 
@@ -1012,7 +1012,7 @@ class Conditions
             return true;
         }
 
-        trigger_error('Conditions::lootToNpc - creature_loot_template #'.$sGroup.' unreferenced?', E_USER_WARNING);
+        Log::info('creature_loot_template #'.$sGroup.' unreferenced?');
         return false;
     }
 
@@ -1020,7 +1020,7 @@ class Conditions
     {
         if (!$sGroup)
         {
-            trigger_error('Conditions::disenchantIdToItem - skipping reference to disenchant_loot_template entry 0', E_USER_WARNING);
+            Log::info('skipping reference to disenchant_loot_template entry 0');
             return false;
         }
 
@@ -1036,7 +1036,7 @@ class Conditions
             return true;
         }
 
-        trigger_error('Conditions::disenchantIdToItem - disenchant_loot_template #'.$sGroup.' unreferenced?', E_USER_WARNING);
+        Log::info('disenchant_loot_template #'.$sGroup.' unreferenced?');
         return false;
     }
 
@@ -1044,7 +1044,7 @@ class Conditions
     {
         if (!$sGroup)
         {
-            trigger_error('Conditions::lootIdToGObject - skipping reference to gameobject_loot_template entry 0', E_USER_WARNING);
+            Log::info('skipping reference to gameobject_loot_template entry 0');
             return false;
         }
 
@@ -1060,7 +1060,7 @@ class Conditions
             return true;
         }
 
-        trigger_error('Conditions::lootIdToGObject - gameobject_loot_template #'.$sGroup.' unreferenced?', E_USER_WARNING);
+        Log::info('gameobject_loot_template #'.$sGroup.' unreferenced?');
         return false;
     }
 
@@ -1068,7 +1068,7 @@ class Conditions
     {
         if (!$sGroup)
         {
-            trigger_error('Conditions::RewardTemplateToQuest - skipping reference to mail_loot_template entry 0', E_USER_WARNING);
+            Log::info('skipping reference to mail_loot_template entry 0');
             return false;
         }
 
@@ -1084,7 +1084,7 @@ class Conditions
             return true;
         }
 
-        trigger_error('Conditions::RewardTemplateToQuest - mail_loot_template #'.$sGroup.' unreferenced?', E_USER_WARNING);
+        Log::info('mail_loot_template #'.$sGroup.' unreferenced?');
         return false;
     }
 
@@ -1092,7 +1092,7 @@ class Conditions
     {
         if (!$sGroup)
         {
-            trigger_error('Conditions::PickpocketLootToNpc - skipping reference to pickpocketing_loot_template entry 0', E_USER_WARNING);
+            Log::info('skipping reference to pickpocketing_loot_template entry 0');
             return false;
         }
 
@@ -1108,7 +1108,7 @@ class Conditions
             return true;
         }
 
-        trigger_error('Conditions::PickpocketLootToNpc - pickpocketing_loot_template #'.$sGroup.' unreferenced?', E_USER_WARNING);
+        Log::info('pickpocketing_loot_template #'.$sGroup.' unreferenced?');
         return false;
     }
 
@@ -1116,7 +1116,7 @@ class Conditions
     {
         if (!$sGroup)
         {
-            trigger_error('Conditions::SkinLootToNpc - skipping reference to skinning_loot_template entry 0', E_USER_WARNING);
+            Log::info('skipping reference to skinning_loot_template entry 0');
             return false;
         }
 
@@ -1132,7 +1132,7 @@ class Conditions
             return true;
         }
 
-        trigger_error('Conditions::SkinLootToNpc - skinning_loot_template #'.$sGroup.' unreferenced?', E_USER_WARNING);
+        Log::info('skinning_loot_template #'.$sGroup.' unreferenced?');
         return false;
     }
 

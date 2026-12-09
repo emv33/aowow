@@ -63,7 +63,7 @@ class FilterBaseResponse extends TextResponse
         };
 
         if (!$this->filter)
-            trigger_error('Filter::__construct - tried to init filter from bogus GET data', E_USER_WARNING);
+            Log::info('tried to init filter from bogus GET data');
     }
 
     protected function generate() : void

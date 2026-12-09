@@ -249,7 +249,7 @@ class Game
                 continue;
             }
 
-            trigger_error('Referenced PageTextId #'.$ptId.' is not in DB', E_USER_WARNING);
+            Log::info('Referenced PageTextId #'.$ptId.' is not in `page_text`');
             break;
         }
 

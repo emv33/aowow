@@ -492,7 +492,7 @@ class NpcBaseResponse extends TemplateResponse implements ICache
                 }
             }
             else if (!$hasEntryAI)
-                trigger_error('Creature has `AIName`: SmartAI set in template but no SmartAI defined.');
+                Log::info('Creature has `AIName`: SmartAI set in template but no SmartAI defined.');
         }
 
         // aowow - custom start: gossip menus
@@ -882,7 +882,7 @@ class NpcBaseResponse extends TemplateResponse implements ICache
                 }
             }
             else
-                trigger_error('NPC '.$this->typeId.' is flagged as trainer, but doesn\'t have any spells set', E_USER_WARNING);
+                Log::info('NPC '.$this->typeId.' is flagged as trainer, but doesn\'t have any spells set');
         }
 
         // tab: sells

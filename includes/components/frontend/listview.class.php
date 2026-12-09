@@ -131,7 +131,7 @@ class Listview implements \JsonSerializable
     public function __construct(array $opts, string $template = '', string $addIn = '')
     {
         if ($template && !isset(self::TEMPLATES[$template]))
-            trigger_error('Nonexistent Listview template requested: '.$template, E_USER_WARNING);   // aowow - custom: used to fail silently, rendering an empty tab
+            Log::warn('Nonexistent Listview template requested: '.$template);   // aowow - custom: used to fail silently, rendering an empty tab
         else if ($template)
             foreach (self::TEMPLATES[$template] as $k => $v)
                 $this->$k = $v;
@@ -146,11 +146,11 @@ class Listview implements \JsonSerializable
                 $this->$k = $v;
             }
             else
-                trigger_error(self::class.'::__construct - unrecognized option: ' . $k);
+                Log::warn('unrecognized option:', $k);
         }
 
         if ($addIn && !Template\PageTemplate::test('listviews/', $addIn.'.tpl'))
-            trigger_error('Nonexistent Listview addin requested: template/listviews/'.$addIn.'.tpl', E_USER_WARNING);
+            Log::warn('Nonexistent Listview addin requested: template/listviews/'.$addIn.'.tpl');
         else if ($addIn)
             $this->__addIn = 'template/listviews/'.$addIn.'.tpl';
     }

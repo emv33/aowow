@@ -79,7 +79,7 @@ abstract class Util
     private static ?array $perfectGems = null;
     private static  array $notes       = [];
 
-    public static function addNote(string $note, int $uGroupMask = U_GROUP_EMPLOYEE, int $level = LOG_LEVEL_ERROR) : void
+    public static function addNote(string $note, int $uGroupMask = U_GROUP_EMPLOYEE, int $level = Log::LEVEL_ERROR) : void
     {
         self::$notes[] = [$note, $uGroupMask, $level];
     }
@@ -87,7 +87,7 @@ abstract class Util
     public static function getNotes() : ?array
     {
         $notes = [];
-        $severity = LOG_LEVEL_INFO;
+        $severity = Log::LEVEL_INFO;
         foreach (self::$notes as $k => [$note, $uGroup, $level])
         {
             if ($uGroup && !User::canSee($uGroup))
@@ -176,7 +176,7 @@ abstract class Util
         }
         catch (\JsonException $e)
         {
-            trigger_error(__METHOD__.' - '.$e->getMessage(), E_USER_WARNING);
+            Log::exception($e);
             return '';
         }
     }
@@ -618,7 +618,7 @@ abstract class Util
         }
         catch (\JsonException $e)
         {
-            trigger_error(__METHOD__.' - '.$e->getMessage(), E_USER_WARNING);
+            Log::exception($e);
             return '';
         }
     }
@@ -641,12 +641,12 @@ abstract class Util
             if (fWrite($handle, $content))
                 $success = true;
             else
-                trigger_error('could not write to file', E_USER_WARNING);
+                Log::error('could not write to file');
 
             fClose($handle);
         }
         else
-            trigger_error('could not create file', E_USER_WARNING);
+            Log::error('could not create file');
 
         if ($success)
             @chmod($file, self::FILE_ACCESS);
@@ -663,7 +663,7 @@ abstract class Util
         if ($exist)
         {
             if (fileperms($dir) != self::DIR_ACCESS && !@chmod($dir, self::DIR_ACCESS))
-                trigger_error($dir . ' may be inaccessible to the web service.', E_USER_WARNING);
+                Log::warn($dir, 'may be inaccessible to the web service.');
 
             return is_writable($dir);
         }
@@ -677,7 +677,7 @@ abstract class Util
         if (@mkdir($dir, self::DIR_ACCESS, true))
             return true;
 
-        trigger_error('could not create directory', E_USER_WARNING);
+        Log::error('could not create directory');
         return false;
     }
 
@@ -1022,7 +1022,7 @@ abstract class Util
 
         if (!$template)
         {
-            trigger_error('Util::SendMail() - mail template not found: '.$tplFile, E_USER_WARNING);
+            Log::error('mail template not found:', $tplFile);
             return false;
         }
 
@@ -1044,9 +1044,9 @@ abstract class Util
                    'Reply-To: '     . Cfg::get('CONTACT_EMAIL') . "\n" .
                    'X-Mailer: PHP/' . phpversion();
 
-        if (Cfg::get('DEBUG') >= LOG_LEVEL_INFO)
+        if (Cfg::get('DEBUG'))
         {
-            Util::addNote("Redirected from Util::sendMail:\n\nTo: " . $email . "\n\nSubject: " . $subject . "\n\n" . $body, U_GROUP_NONE, LOG_LEVEL_INFO);
+            Util::addNote("Redirected from Util::sendMail:\n\nTo: " . $email . "\n\nSubject: " . $subject . "\n\n" . $body, U_GROUP_NONE, Log::LEVEL_INFO);
             return true;
         }
 

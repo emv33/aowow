@@ -162,7 +162,7 @@ class Gossip
         {
             if (!($row = $rows[$textId] ?? null))
             {
-                trigger_error('Gossip::fetchTexts - menu #'.$this->menuId.' references missing npc_text #'.$textId, E_USER_WARNING);
+                Log::warn('menu #'.$this->menuId.' references missing npc_text #'.$textId);
                 $texts[$textId] = ['id' => $textId, 'slots' => [], 'missing' => true];
                 continue;
             }
