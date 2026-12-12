@@ -8,7 +8,7 @@ Listview.templates.attribute = {
             name: LANG.fiattribute[key],
             tooltip: LANG.fiattribute[key + 'Tip'],
             type: 'text',
-            width: '10%',
+            width: '8%',
             hidden: true,
             compute: function(t, td) {
                 var v = t[key];
@@ -140,9 +140,15 @@ Listview.templates.attribute = {
 };
 
 Listview.templates.attribute.columns.push(
-    Listview.templates.attribute.countCol('ofschool',     'ofSchool'),
-    Listview.templates.attribute.countCol('auras',        'auras'),
-    Listview.templates.attribute.countCol('items',        'items'),
-    Listview.templates.attribute.countCol('enchantments', 'enchantments'),
-    Listview.templates.attribute.countCol('npcs',         'npcs')
+    Listview.templates.attribute.countCol('ofschool',        'ofSchool'),
+    Listview.templates.attribute.countCol('auras',           'auras'),
+    Listview.templates.attribute.countCol('items',           'items'),
+    Listview.templates.attribute.countCol('enchantments',    'enchantments'),
+    Listview.templates.attribute.countCol('weapons',         'weapons'),
+    Listview.templates.attribute.countCol('powitems',        'powItems'),
+    Listview.templates.attribute.countCol('powenchantments', 'powEnchantments'),
+    Listview.templates.attribute.countCol('meleenpcs',       'meleeNpcs'),
+    Listview.templates.attribute.countCol('resitems',        'resItems'),
+    Listview.templates.attribute.countCol('resenchantments', 'resEnchantments'),
+    Listview.templates.attribute.countCol('resnpcs',         'resNpcs')
 );

@@ -105,6 +105,17 @@ class AttributeIndex
         SPELL_SCHOOL_ARCANE => Stat::ARCANE_RESISTANCE
     );
 
+    // SpellSchools => the Stat holding the spell power for that school alone; physical has none
+    private const array SCHOOL_POWER_STAT = array(
+        SPELL_SCHOOL_HOLY   => Stat::HOLY_SPELL_POWER,   SPELL_SCHOOL_FIRE   => Stat::FIRE_SPELL_POWER,   SPELL_SCHOOL_NATURE => Stat::NATURE_SPELL_POWER,
+        SPELL_SCHOOL_FROST  => Stat::FROST_SPELL_POWER,  SPELL_SCHOOL_SHADOW => Stat::SHADOW_SPELL_POWER, SPELL_SCHOOL_ARCANE => Stat::ARCANE_SPELL_POWER
+    );
+
+    // the item filter's damage type and the npc filter's melee school, both taking the school as crs
+    public const int ITEM_FILTER_DMG_TYPE    = 35;
+    public const int NPC_FILTER_MELEE_SCHOOL = 113;
+    public const int ENCH_FILTER_WEAPON_DMG  = 34;  // dmg: +weapon damage
+
     // the npc filter's resistance criteria (holres .. arcres); armor has none, a creature's armor isn't a resistance column
     private const array SCHOOL_NPC_FILTER = [SPELL_SCHOOL_HOLY => 114, SPELL_SCHOOL_FIRE => 115, SPELL_SCHOOL_NATURE => 116, SPELL_SCHOOL_FROST => 117, SPELL_SCHOOL_SHADOW => 118, SPELL_SCHOOL_ARCANE => 119];
 
@@ -137,6 +148,11 @@ class AttributeIndex
     public static function resistStat(int $school) : int
     {
         return self::SCHOOL_RESIST_STAT[$school];
+    }
+
+    public static function powerStat(int $school) : ?int
+    {
+        return self::SCHOOL_POWER_STAT[$school] ?? null;
     }
 
     public static function npcResistFilter(int $school) : ?int

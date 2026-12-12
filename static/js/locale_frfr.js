@@ -5437,8 +5437,20 @@ var LANG = {
         itemsTip:        "Items granting it, from their own stats or from their equip and use spells",
         enchantments:    "Enchantments",
         enchantmentsTip: "Enchantments granting it",
-        npcs:            "NPCs",
-        npcsTip:         "Creatures with this resistance"
+        weapons:         "Weapons",
+        weaponsTip:      "Items dealing damage of this school, as their main or bonus damage",
+        powItems:        "Power items",
+        powItemsTip:     "Items raising spell power for this school alone, from their own stats or from their equip and use spells",
+        powEnchantments: "Power enchants",
+        powEnchantmentsTip: "Enchantments raising spell power for this school alone (weapon damage, for Physical)",
+        meleeNpcs:       "Melee NPCs",
+        meleeNpcsTip:    "Creatures whose melee attacks deal damage of this school",
+        resItems:        "Resist items",
+        resItemsTip:     "Items granting this resistance (armor, for Physical)",
+        resEnchantments: "Resist enchants",
+        resEnchantmentsTip: "Enchantments granting this resistance (armor, for Physical)",
+        resNpcs:         "Resist NPCs",
+        resNpcsTip:      "Creatures with this resistance"
     },
     fiform: {                                               // aowow - custom
         name:          "Name",
