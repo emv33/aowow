@@ -2497,7 +2497,11 @@ class ItemListFilter extends Filter
         if (!$this->checkInput(parent::V_RANGE, [SPELL_SCHOOL_NORMAL, SPELL_SCHOOL_ARCANE], $crs))
             return null;
 
-        return [DB::OR, ['dmgType1', $crs], ['dmgType2', $crs]];
+        // dmgType defaults to 0 (physical): only a damage range that is actually set has a type
+        return [DB::OR,
+            [DB::AND, ['dmgType1', $crs], ['dmgMax1', 0, '>']],
+            [DB::AND, ['dmgType2', $crs], ['dmgMax2', 0, '>']]
+        ];
     }
 
     protected function cbArmorBonus(int $cr, int $crs, string $crv) : ?array
