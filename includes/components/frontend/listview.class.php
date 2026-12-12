@@ -50,6 +50,7 @@ class Listview implements \JsonSerializable
         'spawnpool'         => ['template' => 'spawnpool',         'id' => 'spawnpool',                                           ], // aowow - custom
         'wardencheck'       => ['template' => 'wardencheck',       'id' => 'wardencheck',                                         ], // aowow - custom
         'form'              => ['template' => 'form',              'id' => 'form',                                                ], // aowow - custom
+        'attribute'         => ['template' => 'attribute',         'id' => 'attribute',                                           ], // aowow - custom
         'spawn'             => ['template' => 'spawn',             'id' => 'spawns',                                              ], // aowow - custom
         'accessrequirement' => ['template' => 'accessrequirement', 'id' => 'entry-requirements',                                  ], // aowow - custom
         'vehicleseat'       => ['template' => 'vehicleseat',       'id' => 'seats',                                               ], // aowow - custom

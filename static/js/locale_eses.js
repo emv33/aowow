@@ -978,7 +978,11 @@ var mn_database = [
     [121, 'Summon Groups', '?summongroups', null, {requiredAccess: 1726}],    // aowow - custom
     [122, 'Spawn Pools', '?spawnpools', null, {requiredAccess: 1726}],    // aowow - custom
     [123, 'Warden Checks', '?wardenchecks', null, {requiredAccess: 1726}],    // aowow - custom
-    [124, 'Shapeshift Forms', '?forms', null, {requiredAccess: 1726}]    // aowow - custom
+    [124, 'Shapeshift Forms', '?forms', null, {requiredAccess: 1726}],    // aowow - custom
+    [125, 'Spell Schools', '?schools', null, {requiredAccess: 1726}],    // aowow - custom
+    [126, 'Stats', '?stats', null, {requiredAccess: 1726}],    // aowow - custom
+    [127, 'Combat Ratings', '?combatratings', null, {requiredAccess: 1726}],    // aowow - custom
+    [128, 'Item Stat Types', '?itemmods', null, {requiredAccess: 1726}]    // aowow - custom
 ];
 
 var mn_guides = [
@@ -4033,6 +4037,16 @@ var LANG = {
                             [17, "Enraged"], [18, "Bleeding"], [19, "Unknown 19"], [20, "Unknown 20 (Suicide)"],
                             [21, "Unknown 21"], [22, "Unknown 22 (Divine Surge, Evasive Charges)"], [23, "Health above 75%"]
                         ],
+        stat:           [                                   // aowow - custom: enum Stats
+                            [0, "Strength"], [1, "Agility"], [2, "Stamina"], [3, "Intellect"], [4, "Spirit"]
+                        ],
+        combatrating:   [                                   // aowow - custom: enum CombatRating
+                            [0, "Weapon Skill"], [1, "Defense Skill"], [2, "Dodge"], [3, "Parry"], [4, "Block"],
+                            [5, "Melee Hit Chance"], [6, "Ranged Hit Chance"], [7, "Spell Hit Chance"], [8, "Critical Melee Hit Chance"], [9, "Critical Ranged Hit Chance"],
+                            [10, "Critical Spell Hit Chance"], [11, "Taken Melee Hit Chance"], [12, "Taken Ranged Hit Chance"], [13, "Taken Spell Hit Chance"], [14, "Taken Critical Melee Hit Chance"],
+                            [15, "Taken Critical Ranged Hit Chance"], [16, "Taken Critical Spell Hit Chance"], [17, "Melee Haste"], [18, "Ranged Haste"], [19, "Spell Haste"],
+                            [20, "Mainhand Weapon Skill"], [21, "Offhand Weapon Skill"], [22, "Ranged Weapon Skill"], [23, "Expertise"], [24, "Armor Penetration"]
+                        ],
         spellfocus:     [
                             [1, "Yunque"],                          [2, "Telar"],                           [3, "Forja"],                           [4, "Lumbre"],                          [663, "Laboratorio de alquimia"],
                             [883, "Poza de la Luna"]
@@ -5079,6 +5093,9 @@ var LANG = {
         targetaurastate:         "Target aura state",
         casteraurastatenot:      "Caster must not be in aura state",
         targetaurastatenot:      "Target must not be in aura state",
+        aurabyschool:            "Aura naming a school",    // aowow - custom
+        aurabystat:              "Aura naming a stat",      // aowow - custom
+        aurabyrating:            "Aura naming a combat rating", // aowow - custom
         sepcastaffectedby:       "Cast affected by",
         castinterruptedbymove:   "Movement",
         castpushback:            "Pushback",
@@ -5402,6 +5419,26 @@ var LANG = {
         state:    "State",
         stringId: "StringId",
         details:  "Details"
+    },
+    fiattribute: {                                          // aowow - custom
+        name:            "Name",
+        mask:            "Mask",
+        maskTip:         "The bit standing for it in a mask",
+        itemMods:        "Item stat types",
+        itemModsTip:     "The item stat types (ItemModType) that raise it",
+        effect:          "Effect",
+        effectTip:       "What the core does with it on an equipped item",
+        ignored:         "Ignored by the core",
+        ofSchool:        "Spells",
+        ofSchoolTip:     "Spells of this school, alone or combined with others",
+        auras:           "Auras",
+        aurasTip:        "Spells with an aura effect naming it",
+        items:           "Items",
+        itemsTip:        "Items granting it, from their own stats or from their equip and use spells",
+        enchantments:    "Enchantments",
+        enchantmentsTip: "Enchantments granting it",
+        npcs:            "NPCs",
+        npcsTip:         "Creatures with this resistance"
     },
     fiform: {                                               // aowow - custom
         name:          "Name",

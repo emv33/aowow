@@ -1529,6 +1529,37 @@ $lang = array(
         'skipLuaLength' => 'the Lua code is longer than %1$d characters',
         'undocumented'  => "Undocumented Check"
     ),
+    'attribute' => array(                                   // aowow - custom
+        'schools'       => "Spell Schools",
+        'stats'         => "Stats",
+        'combatRatings' => "Combat Ratings",
+        'itemMods'      => "Item Stat Types",
+        'itemMod'       => array(                           // ItemModType
+             0 => "Mana",                                1 => "Health",                              3 => "Agility",                             4 => "Strength",
+             5 => "Intellect",                           6 => "Spirit",                              7 => "Stamina",                            12 => "Defense rating",
+            13 => "Dodge rating",                       14 => "Parry rating",                       15 => "Block rating",                       16 => "Melee hit rating",
+            17 => "Ranged hit rating",                  18 => "Spell hit rating",                   19 => "Melee critical strike rating",       20 => "Ranged critical strike rating",
+            21 => "Spell critical strike rating",       22 => "Melee hit avoidance rating",         23 => "Ranged hit avoidance rating",        24 => "Spell hit avoidance rating",
+            25 => "Melee critical avoidance rating",    26 => "Ranged critical avoidance rating",   27 => "Spell critical avoidance rating",    28 => "Melee haste rating",
+            29 => "Ranged haste rating",                30 => "Spell haste rating",                 31 => "Hit rating",                         32 => "Critical strike rating",
+            33 => "Hit avoidance rating",               34 => "Critical avoidance rating",          35 => "Resilience rating",                  36 => "Haste rating",
+            37 => "Expertise rating",                   38 => "Attack power",                       39 => "Ranged attack power",                41 => "Healing done by spells",
+            42 => "Damage done by spells",              43 => "Mana regeneration",                  44 => "Armor penetration rating",           45 => "Spell power",
+            46 => "Health regeneration",                47 => "Spell penetration",                  48 => "Block value"
+        ),
+        'effects'       => array(                           // Player::_ApplyItemBonuses(), for the item mods that are neither a stat nor a rating
+            'mana'              => "Maximum mana",
+            'health'            => "Maximum health",
+            'attackPower'       => "Melee and ranged attack power",
+            'rangedAttackPower' => "Ranged attack power",
+            'manaRegen'         => "Mana per 5 sec.",
+            'healthRegen'       => "Health per 5 sec.",
+            'spellPower'        => "Spell damage and healing",
+            'spellPenetration'  => "Spell penetration",
+            'blockValue'        => "Shield block value",
+            'deprecated'        => "Nothing"
+        )
+    ),
     'form' => array(                                        // aowow - custom
         'title'          => "Shapeshift Forms",
         'notFound'       => "This shapeshift form doesn't exist.",

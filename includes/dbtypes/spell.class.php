@@ -3049,6 +3049,9 @@ class SpellListFilter extends Filter
         153 => [parent::CR_CALLBACK,  'cbCustomAttr',       SPELL_ATTR0_CU_IS_TALENT                                              ], // customattristalent [yn]
         154 => [parent::CR_CALLBACK,  'cbCustomAttr',       SPELL_ATTR0_CU_AURA_CANNOT_BE_SAVED                                   ], // customattrauracannotbesaved [yn]
         155 => [parent::CR_CALLBACK,  'cbCustomAttr',       SPELL_ATTR0_CU_CAN_TARGET_ANY_PRIVATE_OBJECT                          ], // customattrcantargetanyprivateobject [yn]
+        156 => [parent::CR_CALLBACK,  'cbAttributeAura',    AttributeIndex::FILTER_SCHOOL,           AttributeIndex::MAX_SCHOOL    ], // aurabyschool [resistance] // aowow - custom
+        157 => [parent::CR_CALLBACK,  'cbAttributeAura',    AttributeIndex::FILTER_STAT,             AttributeIndex::MAX_STAT      ], // aurabystat [stat] // aowow - custom
+        158 => [parent::CR_CALLBACK,  'cbAttributeAura',    AttributeIndex::FILTER_RATING,           AttributeIndex::MAX_RATING    ], // aurabyrating [combatrating] // aowow - custom
         // aowow - custom end
         // aowow - custom start: one [yn] criterion per Spell.dbc attribute bit without a named criterion above;
         // cr = 1000 + 32 * attributes field + bit (see $attributesFilter)
@@ -3507,6 +3510,15 @@ class SpellListFilter extends Filter
             ];
 
         return [DB::OR, ['effect1AuraId', $crs], ['effect2AuraId', $crs], ['effect3AuraId', $crs]];
+    }
+
+    // aowow - custom: an aura effect naming the school / stat / combat rating in crs through its MiscValue(B)
+    protected function cbAttributeAura(int $cr, int $crs, string $crv, int $filter, int $max) : ?array
+    {
+        if (!$this->checkInput(parent::V_RANGE, [0, $max], $crs))
+            return null;
+
+        return AttributeIndex::spellConditions($filter, $crs);
     }
 
     protected function cbEffectNames(int $cr, int $crs, string $crv) : ?array

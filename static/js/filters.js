@@ -579,6 +579,9 @@ var fi_filters = {
         { id: 229,  name: 'perfectitems',           type: 'yn'                             }, // aowow - custom end
         { id: 109,  name: 'effecttype',             type: 'effecttype'                     },
         { id: 29,   name: 'appliesaura',            type: 'effectauranames-misc'           },
+        { id: 156,  name: 'aurabyschool',           type: 'resistance'                     }, // aowow - custom
+        { id: 157,  name: 'aurabystat',             type: 'stat'                           }, // aowow - custom
+        { id: 158,  name: 'aurabyrating',           type: 'combatrating'                   }, // aowow - custom
         { id: 15,   name: 'icon',                   type: 'str'                            },
         { id: 10,   name: 'firstrank',              type: 'yn'                             },
         { id: 20,   name: 'hasreagents',            type: 'yn'                             },
