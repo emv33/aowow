@@ -103,6 +103,11 @@ class ClassBaseResponse extends TemplateResponse implements ICache
         if ($specList)
             $infobox[] = Lang::game('specs').'[ul][li]'.implode('[/li][li]', $specList).'[/li][/ul]';
 
+        // aowow - custom start: the shapeshift forms and stances the class learns to enter - ?form names the class back
+        if (ShapeshiftForm::hasTable() && ($forms = ShapeshiftForm::formsOfClass($this->typeId)))
+            $infobox[] = Lang::form('title').Lang::main('colon').'[ul][li]'.implode('[/li][li]', array_map(ShapeshiftForm::link(...), $forms)).'[/li][/ul]';
+        // aowow - custom end
+
         // id
         $infobox[] = Lang::chrClass('id') . $this->typeId;
 

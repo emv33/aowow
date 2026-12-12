@@ -146,6 +146,63 @@ class ShapeshiftForm
         return self::HOTW_SPELLS[$id] ?? null;
     }
 
+    /** markup link to a form's page */
+    public static function link(int $id) : string
+    {
+        return '[url=?form='.$id.']'.(self::getName($id) ?? '#'.$id).'[/url]';
+    }
+
+    /** forms whose dbc row hands out $spellId as one of its PresetSpellID */
+    public static function formsWithAbility(int $spellId) : array
+    {
+        return array_keys(array_filter(self::getRows(), fn($r) => in_array($spellId, self::presetSpells($r))));
+    }
+
+    /** forms whose entry casts $spellId - HandleShapeshiftBoosts(); [formId => conditional (Heart of the Wild)] */
+    public static function formsWithBoost(int $spellId) : array
+    {
+        $forms = [];
+        foreach (self::BOOST_SPELLS as $form => $spells)
+            if (in_array($spellId, $spells))
+                $forms[$form] = false;
+
+        foreach (self::HOTW_SPELLS as $form => $spell)
+            if ($spell == $spellId)
+                $forms[$form] ??= true;
+
+        return $forms;
+    }
+
+    /** forms the given spells enter - SPELL_AURA_MOD_SHAPESHIFT, MiscValue: form */
+    public static function formsEnteredBy(array $spellIds) : array
+    {
+        if (!($spellIds = array_values(array_filter(array_map('intVal', $spellIds)))))
+            return [];
+
+        $forms = [];
+        for ($i = 1; $i <= 3; $i++)
+            foreach (DB::Aowow()->selectCol('SELECT DISTINCT %n FROM ::spell WHERE %n = %i AND `id` IN %in', 'effect'.$i.'MiscValue', 'effect'.$i.'AuraId', self::AURA_ID, $spellIds) ?: [] as $f)
+                $forms[(int)$f] = (int)$f;
+
+        ksort($forms);
+        return array_values($forms);
+    }
+
+    /** forms a class learns to enter, through a class ability or talent (typeCat 7, -2) */
+    public static function formsOfClass(int $classId) : array
+    {
+        if ($classId < 1 || $classId > 31)
+            return [];
+
+        $forms = [];
+        for ($i = 1; $i <= 3; $i++)
+            foreach (DB::Aowow()->selectCol('SELECT DISTINCT %n FROM ::spell WHERE %n = %i AND `typeCat` IN %in AND `reqClassMask` & %i', 'effect'.$i.'MiscValue', 'effect'.$i.'AuraId', self::AURA_ID, [7, -2], 1 << ($classId - 1)) ?: [] as $f)
+                $forms[(int)$f] = (int)$f;
+
+        ksort($forms);
+        return array_values($forms);
+    }
+
     /**
      * the conditions SpellList needs for spells that enter $formId
      */

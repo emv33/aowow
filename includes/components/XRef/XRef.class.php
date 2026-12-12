@@ -384,6 +384,57 @@ class XRef
     }
 
     /**
+     * shapeshift forms - ?form links out to these through its tabs; this is the way back
+     *   spell: a form's PresetSpellID, a spell the core casts on entering a form, a form it may also be used in
+     *   item / npc: the forms its spells enter
+     */
+    private function shapeshiftForms() : void
+    {
+        if (!ShapeshiftForm::hasTable())
+            return;
+
+        $link = ShapeshiftForm::link(...);
+
+        if ($this->type == Type::SPELL)
+        {
+            $this->add(Lang::xRef('formAbility'), array_map($link, ShapeshiftForm::formsWithAbility($this->typeId)));
+
+            $boosts = [];
+            foreach (ShapeshiftForm::formsWithBoost($this->typeId) as $form => $conditional)
+                $boosts[] = $link($form).($conditional ? ' [span class=q0]('.Lang::xRef('formHotW').')[/span]' : '');
+            $this->add(Lang::xRef('formBoost'), $boosts);
+
+            // the spell page's own Stances line skips these - SPELL_ATTR2_NOT_NEED_SHAPESHIFT makes the forms optional, not required
+            $s = DB::Aowow()->selectRow('SELECT `stanceMask`, `attributes2` FROM ::spell WHERE `id` = %i', $this->typeId);
+            if ($s && $s['stanceMask'] && ($s['attributes2'] & SPELL_ATTR2_NOT_NEED_SHAPESHIFT))
+                $this->add(Lang::xRef('formAlsoUsable'), array_map($link, array_filter(array_keys(ShapeshiftForm::getRows()), fn($f) => $s['stanceMask'] & ShapeshiftForm::stanceBit($f))));
+
+            return;
+        }
+
+        $spells = [];
+        if ($this->type == Type::ITEM)
+        {
+            $row = DB::Aowow()->selectRow('SELECT * FROM ::items WHERE `id` = %i', $this->typeId) ?: [];
+            for ($i = 1; $i <= 5; $i++)
+                if (($row['spellId'.$i] ?? 0) > 0 && $row['spellTrigger'.$i] != SPELL_TRIGGER_LEARN)
+                    $spells[] = $row['spellId'.$i];
+        }
+        else if ($this->type == Type::NPC)
+        {
+            $row = DB::Aowow()->selectRow('SELECT `spell1`, `spell2`, `spell3`, `spell4`, `spell5`, `spell6`, `spell7`, `spell8` FROM ::creature WHERE `id` = %i', $this->typeId) ?: [];
+            $spells = array_values($row);
+
+            if (self::hasTable('creature_template_addon') && ($auras = DB::World()->selectCell('SELECT `auras` FROM creature_template_addon WHERE `entry` = %i', $this->typeId)))
+                $spells = array_merge($spells, preg_split('/\s+/', trim($auras)));
+        }
+        else
+            return;
+
+        $this->add(Lang::xRef('formEnters'), array_map($link, ShapeshiftForm::formsEnteredBy($spells)));
+    }
+
+    /**
      * `disables` - DisableMgr turns the entity off; the table was only ever folded into CUSTOM_DISABLED,
      * its flags, params and comment were shown nowhere
      *
@@ -441,6 +492,7 @@ class XRef
         $this->linkedRespawn();
         $this->leadsFormation();
         $this->startingItem();
+        $this->shapeshiftForms();
 
         if (!$this->rows)
             return null;
