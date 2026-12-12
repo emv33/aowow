@@ -37,8 +37,9 @@ final class Log
 
     public static function info(mixed ...$args) : void
     {
-        $dbt = debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT | DEBUG_BACKTRACE_IGNORE_ARGS, 2)[1];
-        if ($src = ($dbt['object'] ?? $dbt['class'] ?? '') . ($dbt['type'] ?? '') . ($dbt['function'] ?? ''))
+        $dbt = debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS, 2);
+        $dbt = $dbt[1] ?? $dbt[0];
+        if ($src = ($dbt['class'] ?? '') . ($dbt['type'] ?? '') . ($dbt['function'] ?? ''))
             array_unshift($args, $src.' -');
 
         self::log(self::LEVEL_INFO, self::E_USER_BIT | E_NOTICE, self::formatMessage(...$args));
@@ -46,8 +47,9 @@ final class Log
 
     public static function warn(mixed ...$args) : void
     {
-        $dbt = debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT | DEBUG_BACKTRACE_IGNORE_ARGS, 2)[1];
-        if ($src = ($dbt['object'] ?? $dbt['class'] ?? '') . ($dbt['type'] ?? '') . ($dbt['function'] ?? ''))
+        $dbt = debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS, 2);
+        $dbt = $dbt[1] ?? $dbt[0];
+        if ($src = ($dbt['class'] ?? '') . ($dbt['type'] ?? '') . ($dbt['function'] ?? ''))
             array_unshift($args, $src.' -');
 
         self::log(self::LEVEL_WARN, self::E_USER_BIT | E_WARNING, self::formatMessage(...$args), $dbt['file'], $dbt['line']);
@@ -55,8 +57,9 @@ final class Log
 
     public static function error(mixed ...$args) : void
     {
-        $dbt = debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT | DEBUG_BACKTRACE_IGNORE_ARGS, 2)[1];
-        if ($src = ($dbt['object'] ?? $dbt['class'] ?? '') . ($dbt['type'] ?? '') . ($dbt['function'] ?? ''))
+        $dbt = debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS, 2);
+        $dbt = $dbt[1] ?? $dbt[0];
+        if ($src = ($dbt['class'] ?? '') . ($dbt['type'] ?? '') . ($dbt['function'] ?? ''))
             array_unshift($args, $src.' -');
 
         self::log(self::LEVEL_ERROR, self::E_USER_BIT | E_ERROR, self::formatMessage(...$args), $dbt['file'], $dbt['line']);
@@ -130,14 +133,17 @@ final class Log
 
         self::toFile($msg, $lvl);
 
-        if (CLI && class_exists(__NAMESPACE__.'\CLI'))
-            CLI::write($msg, $lvl, noLog: true);
-        else if (CLI)
-            fwrite($lvl == self::LEVEL_ERROR ? STDERR : STDOUT, $msg.PHP_EOL);
+        if (CLI)
+        {
+            if (class_exists(__NAMESPACE__.'\CLI'))
+                CLI::write($msg, $lvl, noLog: true);
+            else
+                fwrite($lvl == self::LEVEL_ERROR ? STDERR : STDOUT, $msg.PHP_EOL);
+
+            flush();
+        }
         else if (Cfg::get('LOG_LEVEL') >= $lvl)
             Util::addNote($msg, U_GROUP_EMPLOYEE, $lvl);
-
-        flush();
     }
 
     public static function toFile(string $msg, int $logLevel = self::LEVEL_ALWAYS) : void
