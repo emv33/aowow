@@ -1528,6 +1528,58 @@ $lang = array(
         'skipLuaLength' => 'the Lua code is longer than %1$d characters',
         'undocumented'  => "Undocumented Check"
     ),
+    'form' => array(                                        // aowow - custom
+        'title'          => "Shapeshift Forms",
+        'notFound'       => "This shapeshift form doesn't exist.",
+        'id'             => "ID",
+        'kind'           => "Kind",
+        'stance'         => "Stance",
+        'shapeshift'     => "Shapeshift",
+        'kindTip'        => array(
+            "Counts as shapeshifted: spells that can't be used while shapeshifted are blocked, and so are spells that require another form. No mounting.",
+            "Counts as the normal form: spells keep working unless they exclude this form, and mounting is allowed."
+        ),
+        'onlyFormSpells' => "Only spells that name this form can be cast",
+        'creatureType'   => "Creature type",
+        'raceType'       => "Race's own",
+        'attackSpeed'    => "Attack speed",
+        'weaponSpeed'    => "Weapon's own",
+        'power'          => "Power",
+        'shedsImpair'    => "Shifting removes movement impairing effects and polymorph",
+        'models'         => "Model",
+        'modelA'         => "Alliance",
+        'modelH'         => "Horde",
+        'actionBar'      => "Bonus action bar",
+        'flags'          => "Flags",
+        'flagNames'      => array(
+            0x001 => "Stance",
+            0x400 => "Only spells naming this form"
+        ),
+        'flagUnused'     => "Not read by the core",
+        'classes'        => "Classes",
+        'appliedBy'      => "Applied by",
+        'abilities'      => "Form abilities",
+        'boosts'         => "Applied on shift",
+        'passives'       => "Passives in this form",
+        'requires'       => "Requires this form",
+        'alsoUsable'     => "Also usable in this form",
+        'notUsable'      => "Not usable in this form",
+        'blocked'        => "Blocked while shifted",
+        'items'          => "Items",
+        'npcs'           => "NPCs",
+        'notes'          => array(
+            'appliedBy'  => "Spells that enter this form through Apply Aura: Change Shapeshift.",
+            'abilities'  => "The form's own spells, from the dbc. The core teaches them for as long as the form lasts.",
+            'boosts'     => "The core casts these on everyone entering the form and removes them on leaving it - Heart of the Wild's bonus only while a rank of that talent is known.",
+            'passives'   => "Passive and hidden spells that name this form. The core casts the ones a player knows each time the form is entered.",
+            'requires'   => "Can only be used in this form or another form they name.",
+            'alsoUsable' => "Name this form but also work outside of any form (Also allow outside shapeshift).",
+            'notUsable'  => "Exclude this form explicitly.",
+            'blocked'    => "Player spells that can't be used while shapeshifted (Not usable while shapeshifted) and don't name this form.",
+            'items'      => "Items that cast a spell entering this form.",
+            'npcs'       => "Creatures that cast a spell entering this form, or carry it as an aura."
+        )
+    ),
     'summongroup' => array(
         'title'         => "Summon Groups",
         'notFound'      => "This summon group doesn't exist.",

@@ -74,6 +74,7 @@ class Lang
     private static array $spellfocus;
     private static array $summongroup;
     private static array $warden;                          // aowow - custom
+    private static array $form;                            // aowow - custom
     private static array $spawns;                          // aowow - custom
     private static array $rawRow;
     private static array $dataIntegrity;
@@ -484,11 +485,11 @@ class Lang
         return self::concat($tmp, self::CONCAT_NONE);
     }
 
-    public static function getStances(int $stanceMask) : string
+    public static function getStances(int $stanceMask, ?callable $callback = null) : string   // aowow - custom: $callback, to link each form (upstream: no callback)
     {
         $stanceMask &= 0xFF37F6FF;                          // clamp to available stances/forms..
 
-        return self::concat(array_intersect_key(self::game('st'), Util::mask2bits($stanceMask, 1)), self::CONCAT_NONE);
+        return self::concat(array_intersect_key(self::game('st'), Util::mask2bits($stanceMask, 1)), self::CONCAT_NONE, $callback);
     }
 
     public static function getMagicSchools(int $schoolMask, bool $short = false) : string

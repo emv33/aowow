@@ -285,11 +285,13 @@ class SpellBaseResponse extends TemplateResponse implements ICache
         $max = $this->subject->getField('rangeMaxHostile') ?: 0;
         $this->range = '<a href="?spells&filter=cr=117:118;crs=3:3;crv='.$max.':'.$min.'">'.(Util::createNumRange($min ?: $max, $max) ?: 0).Lang::spell('_distUnit').'</a>';
 
+        $formLink = fn(string $name, int $form) : string => '<a href="?form='.$form.'">'.$name.'</a>';   // aowow - custom: each form links to its ?form page
+
         if (!($this->subject->getField('attributes2') & SPELL_ATTR2_NOT_NEED_SHAPESHIFT))
-            $this->stances = Lang::getStances($this->subject->getField('stanceMask'));
+            $this->stances = Lang::getStances($this->subject->getField('stanceMask'), $formLink);
 
         // SpellInfo::CheckShapeshift(): StancesNot is checked before, and regardless of, SPELL_ATTR2_NOT_NEED_SHAPESHIFT
-        $this->stancesNot = Lang::getStances($this->subject->getField('stanceMaskNot'));
+        $this->stancesNot = Lang::getStances($this->subject->getField('stanceMaskNot'), $formLink);
 
         if (($_ = $this->subject->getField('recoveryTime')) && $_ > 0)
             $this->cooldown = '<a href="?spells&filter=cr=200;crs=3;crv='.($_ / 1000).'">'.DateTime::formatTimeElapsedFloat($_).'</a>';
@@ -3449,7 +3451,7 @@ class SpellBaseResponse extends TemplateResponse implements ICache
     private function effectMVStance(int $effIdOrAura, int $effMin, int $effMax, int $effMV, int $effMVB) : array
     {
         if ($_ = Lang::game('st', $effMV))
-            $nameMV = $this->fmtStaffTip($_, 'MiscValue: '.$effMV);
+            $nameMV = '<a href="?form='.$effMV.'">'.$this->fmtStaffTip($_, 'MiscValue: '.$effMV).'</a>';   // aowow - custom: link to ?form (upstream: plain name)
 
         return [$nameMV ?? null, null, null, null];
     }

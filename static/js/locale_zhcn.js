@@ -1023,7 +1023,8 @@ var mn_database = [
     [120, 'Waypoint Paths', '?waypointpaths', null, {requiredAccess: 1726}],    // aowow - custom
     [121, 'Summon Groups', '?summongroups', null, {requiredAccess: 1726}],    // aowow - custom
     [122, 'Spawn Pools', '?spawnpools', null, {requiredAccess: 1726}],    // aowow - custom
-    [123, 'Warden Checks', '?wardenchecks', null, {requiredAccess: 1726}]    // aowow - custom
+    [123, 'Warden Checks', '?wardenchecks', null, {requiredAccess: 1726}],    // aowow - custom
+    [124, 'Shapeshift Forms', '?forms', null, {requiredAccess: 1726}]    // aowow - custom
 ];
 
 var mn_guides = [
@@ -5442,6 +5443,30 @@ var LANG = {
         state:    "State",
         stringId: "StringId",
         details:  "Details"
+    },
+    fiform: {                                               // aowow - custom
+        name:          "Name",
+        kind:          "Kind",
+        stance:        "Stance",
+        shapeshift:    "Shapeshift",
+        power:         "Power",
+        attackSpeed:   "Attack speed",
+        seconds:       "$1 sec",
+        weaponSpeed:   "Weapon's own",
+        creatureType:  "Creature type",
+        onlyFormSpells: "Only spells naming this form",
+        appliedBy:     "Applied by",
+        appliedByTip:  "Spells entering this form",
+        abilities:     "Abilities",
+        abilitiesTip:  "The form's own spells, taught for as long as it lasts",
+        requires:      "Requires",
+        requiresTip:   "Spells that can only be used in this form (or another form they name)",
+        alsoUsable:    "Also usable",
+        alsoUsableTip: "Spells naming this form that also work outside of any form",
+        passives:      "Passives",
+        passivesTip:   "Passive and hidden spells the core casts on entering this form",
+        notUsable:     "Not usable",
+        notUsableTip:  "Spells that exclude this form"
     },
     fiwarden: {                                             // aowow - custom
         type:          "Type",

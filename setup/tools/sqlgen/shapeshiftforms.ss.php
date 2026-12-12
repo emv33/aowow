@@ -22,11 +22,15 @@ CLISetup::registerSetup("sql", new class extends SetupScript
     public function generate() : bool
     {
         DB::Aowow()->qry('TRUNCATE ::shapeshiftforms');
+        // aowow - custom: column list named, plus bonusActionBar, combatRoundTime and the localized names for ?forms / ?form
+        //                (upstream: positional INSERT of id .. spellId8, comment)
         DB::Aowow()->qry(
-           'INSERT INTO ::shapeshiftforms
+           'INSERT INTO ::shapeshiftforms (id, flags, creatureType, displayIdA, displayIdH, spellId1, spellId2, spellId3, spellId4, spellId5, spellId6, spellId7, spellId8, comment,
+                                           bonusActionBar, combatRoundTime, name_loc0, name_loc2, name_loc3, name_loc4, name_loc6, name_loc8)
             SELECT      id, flags, creatureType, displayIdA, displayIdH,
                         spellId1, spellId2, spellId3, spellId4, spellId5, spellId6, spellId7, spellId8,
-                        IF(name_loc0 = "", IF(name_loc2 = "", IF(name_loc3 = "", IF(name_loc4 = "", IF(name_loc6 = "", IF(name_loc8 = "", "???", name_loc8), name_loc6), name_loc4), name_loc3), name_loc2), name_loc0)
+                        IF(name_loc0 = "", IF(name_loc2 = "", IF(name_loc3 = "", IF(name_loc4 = "", IF(name_loc6 = "", IF(name_loc8 = "", "???", name_loc8), name_loc6), name_loc4), name_loc3), name_loc2), name_loc0),
+                        bonusActionBar, combatRoundTime, name_loc0, name_loc2, name_loc3, name_loc4, name_loc6, name_loc8
             FROM        dbc_spellshapeshiftform'
         );
 
