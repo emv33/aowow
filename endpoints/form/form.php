@@ -144,8 +144,11 @@ class FormBaseResponse extends TemplateResponse implements ICache
 
         // which classes learn a spell entering the form, and the icon to head the page with
         $classMask = 0;
+        $anyIcon   = null;                                  // the first spell's icon, if no class spell enters the form
         foreach ($applying->iterate() as $__)
         {
+            $anyIcon ??= $applying->getField('iconString');
+
             if (!in_array($applying->getField('typeCat'), [7, -2]))
                 continue;
 
@@ -154,11 +157,8 @@ class FormBaseResponse extends TemplateResponse implements ICache
                 $this->headIcons = [$applying->getField('iconString')];
         }
 
-        if (!$this->headIcons && !$applying->error)
-        {
-            $applying->reset();
-            $this->headIcons = [$applying->getField('iconString')];
-        }
+        if (!$this->headIcons && $anyIcon)
+            $this->headIcons = [$anyIcon];
 
         $cIds = [];
         if ($classMask && ($_ = Lang::getClassString($classMask, $cIds, Lang::FMT_MARKUP)))
