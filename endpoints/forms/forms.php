@@ -57,7 +57,8 @@ class FormsBaseResponse extends TemplateResponse implements ICache
 
         $counts = $this->countSpells();
 
-        $data = [];
+        $data   = [];
+        $single = [];                                       // spells named outright, for the columns holding exactly one
         foreach ($forms as $id => $f)
         {
             $c = $counts[$id] ?? [];
@@ -66,14 +67,20 @@ class FormsBaseResponse extends TemplateResponse implements ICache
                 'id'          => $id,
                 'name'        => $f['name'],
                 'stance'      => ShapeshiftForm::isStance($f) ? 1 : 0,
-                'attackTime'  => (int)$f['combatRoundTime'],
-                'abilities'   => count(ShapeshiftForm::presetSpells($f)),
-                'appliedBy'   => count($c['appliedBy'] ?? []),
-                'requires'    => $c['requires']   ?? 0,
-                'alsoUsable'  => $c['alsoUsable'] ?? 0,
-                'passives'    => $c['passives']   ?? 0,
-                'notUsable'   => $c['notUsable']  ?? 0
+                'attackTime'  => (int)$f['combatRoundTime']
             );
+
+            // [count, the spell's id if there is exactly one]
+            $lists = ['abilities' => ShapeshiftForm::presetSpells($f)];
+            foreach (['appliedBy', 'requires', 'alsoUsable', 'passives', 'notUsable'] as $k)
+                $lists[$k] = array_keys($c[$k] ?? []);
+
+            foreach ($lists as $k => $ids)
+            {
+                $row[$k] = [count($ids), count($ids) == 1 ? $ids[0] : 0];
+                if (count($ids) == 1)
+                    $single[$ids[0]] = $ids[0];
+            }
 
             if ($f['flags'] & ShapeshiftForm::FLAG_ONLY_FORM_SPELLS)
                 $row['onlyFormSpells'] = 1;
@@ -93,13 +100,16 @@ class FormsBaseResponse extends TemplateResponse implements ICache
             $data[] = $row;
         }
 
+        if ($single && !($spells = new SpellList(array(['id', array_values($single)])))->error)
+            $this->extendGlobalData($spells->getJSGlobals(GLOBALINFO_SELF));
+
         return $data;
     }
 
     /**
      * one pass over every spell that enters a form or names one in Stances / StancesNot
      *
-     * @return array formId => ['appliedBy' => [spellId => 1], 'requires' => n, 'alsoUsable' => n, 'passives' => n, 'notUsable' => n, 'classes' => mask, 'icon' => str]
+     * @return array formId => ['appliedBy' | 'requires' | 'alsoUsable' | 'passives' | 'notUsable' => [spellId => 1], 'classes' => mask, 'icon' => str]
      */
     private function countSpells() : array
     {
@@ -150,11 +160,11 @@ class FormsBaseResponse extends TemplateResponse implements ICache
                 if ($r['stanceMask'] & $bit)
                 {
                     $key = $passive ? 'passives' : ($outside ? 'alsoUsable' : 'requires');
-                    $counts[$form][$key] = ($counts[$form][$key] ?? 0) + 1;
+                    $counts[$form][$key][$r['id']] = 1;
                 }
 
                 if ($r['stanceMaskNot'] & $bit)
-                    $counts[$form]['notUsable'] = ($counts[$form]['notUsable'] ?? 0) + 1;
+                    $counts[$form]['notUsable'][$r['id']] = 1;
             }
         }
 

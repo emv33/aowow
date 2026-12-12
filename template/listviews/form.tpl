@@ -10,6 +10,53 @@ Listview.templates.form = {
         return t.attackTime ? $WH.sprintf(LANG.fiform.seconds, t.attackTime / 1000) : LANG.fiform.weaponSpeed;
     },
 
+    // [count, spellId]: one spell is named with its icon, more are counted
+    spellText: function(v) {
+        if (!v || !v[0])
+            return '';
+
+        if (v[0] == 1 && g_spells[v[1]])
+            return g_spells[v[1]]['name_' + Locale.getName()] || ('#' + v[1]);
+
+        return v[0] + ' ' + LANG.types[6][v[0] == 1 ? 1 : 3];
+    },
+
+    spellCol: function(id, key, width) {
+        return {
+            id: id,
+            name: LANG.fiform[key],
+            tooltip: LANG.fiform[key + 'Tip'],
+            type: 'text',
+            width: width,
+            align: 'left',
+            compute: function(t, td) {
+                var v = t[key];
+                if (!v || !v[0])
+                    return;
+
+                if (v[0] == 1) {
+                    td.style.whiteSpace = 'nowrap';
+                    $WH.ae(td, g_spells.createIcon(v[1], 0));
+
+                    var a = $WH.ce('a');
+                    a.href = '?spell=' + v[1];
+                    a.style.marginLeft = '4px';
+                    a.style.verticalAlign = 'middle';
+                    $WH.ae(a, $WH.ct(Listview.templates.form.spellText(v)));
+                    $WH.ae(td, a);
+                }
+                else
+                    $WH.ae(td, $WH.ct(Listview.templates.form.spellText(v)));
+            },
+            getVisibleText: function(t) {
+                return Listview.templates.form.spellText(t[key]);
+            },
+            sortFunc: function(a, b, col) {
+                return ((a[key] || [0])[0]) - ((b[key] || [0])[0]);
+            }
+        };
+    },
+
     columns: [
         {
             id: 'name',
@@ -147,52 +194,20 @@ Listview.templates.form = {
             sortFunc: function(a, b, col) {
                 return $WH.strcmp(a.creatureType || '', b.creatureType || '');
             }
-        },
-        {
-            id: 'appliedby',
-            name: LANG.fiform.appliedBy,
-            tooltip: LANG.fiform.appliedByTip,
-            width: '7%',
-            value: 'appliedBy'
-        },
-        {
-            id: 'abilities',
-            name: LANG.fiform.abilities,
-            tooltip: LANG.fiform.abilitiesTip,
-            width: '7%',
-            value: 'abilities'
-        },
-        {
-            id: 'requires',
-            name: LANG.fiform.requires,
-            tooltip: LANG.fiform.requiresTip,
-            width: '7%',
-            value: 'requires'
-        },
-        {
-            id: 'alsousable',
-            name: LANG.fiform.alsoUsable,
-            tooltip: LANG.fiform.alsoUsableTip,
-            width: '7%',
-            value: 'alsoUsable'
-        },
-        {
-            id: 'passives',
-            name: LANG.fiform.passives,
-            tooltip: LANG.fiform.passivesTip,
-            width: '7%',
-            value: 'passives'
-        },
-        {
-            id: 'notusable',
-            name: LANG.fiform.notUsable,
-            tooltip: LANG.fiform.notUsableTip,
-            width: '7%',
-            value: 'notUsable'
         }
+        // the spell columns are pushed below, once spellCol() exists
     ],
 
     getItemLink: function(t) {
         return '?form=' + t.id;
     }
 }
+
+Listview.templates.form.columns.push(
+    Listview.templates.form.spellCol('appliedby',  'appliedBy',  '12%'),
+    Listview.templates.form.spellCol('abilities',  'abilities',  '9%'),
+    Listview.templates.form.spellCol('requires',   'requires',   '9%'),
+    Listview.templates.form.spellCol('alsousable', 'alsoUsable', '9%'),
+    Listview.templates.form.spellCol('passives',   'passives',   '9%'),
+    Listview.templates.form.spellCol('notusable',  'notUsable',  '9%')
+);

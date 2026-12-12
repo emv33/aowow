@@ -118,15 +118,6 @@ class FormBaseResponse extends TemplateResponse implements ICache
         // SpellInfo::CheckShapeshift(): StancesNot is checked first and always wins
         $this->addSpellTab(new SpellList(array(['s.stanceMaskNot', $bit, '&'])), 'notUsable');
 
-        // SpellInfo::CheckShapeshift(): a form without flag 0x1 counts as shifted, which SPELL_ATTR0_NOT_SHAPESHIFT rules out
-        // limited to spells a player can learn (not npc, gm or uncategorized), the way the tab's note says
-        if (!ShapeshiftForm::isStance($this->form))
-            $this->addSpellTab(new SpellList(array(
-                ['s.attributes0', SPELL_ATTR0_NOT_SHAPESHIFT, '&'],
-                [['s.stanceMask', $bit, '&'], 0],
-                ['s.typeCat', [0, -8, -9], '!']
-            )), 'blocked');
-
         if ($applyIds)
         {
             $this->addItemTab($applyIds);

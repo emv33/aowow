@@ -1565,7 +1565,6 @@ $lang = array(
         'requires'       => "Requires this form",
         'alsoUsable'     => "Also usable in this form",
         'notUsable'      => "Not usable in this form",
-        'blocked'        => "Blocked while shifted",
         'items'          => "Items",
         'npcs'           => "NPCs",
         'notes'          => array(
@@ -1576,7 +1575,6 @@ $lang = array(
             'requires'   => "Can only be used in this form or another form they name.",
             'alsoUsable' => "Name this form but also work outside of any form (Also allow outside shapeshift).",
             'notUsable'  => "Exclude this form explicitly.",
-            'blocked'    => "Player spells that can't be used while shapeshifted (Not usable while shapeshifted) and don't name this form.",
             'items'      => "Items that cast a spell entering this form.",
             'npcs'       => "Creatures that cast a spell entering this form, or carry it as an aura."
         )
