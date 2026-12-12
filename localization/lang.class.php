@@ -493,7 +493,7 @@ class Lang
         return self::concat(array_intersect_key(self::game('st'), Util::mask2bits($stanceMask, 1)), self::CONCAT_NONE, $callback);
     }
 
-    public static function getMagicSchools(int $schoolMask, bool $short = false) : string
+    public static function getMagicSchools(int $schoolMask, bool $short = false, ?callable $callback = null) : string   // aowow - custom: $callback, to link each school (upstream: no callback)
     {
         $schoolMask &= SPELL_ALL_SCHOOLS;                   // clamp to available schools..
 
@@ -503,7 +503,13 @@ class Lang
         if ($short && $schoolMask == SPELL_MAGIC_SCHOOLS)
             return self::main('parensFmt', [self::main('all'), self::game('dt', 1)]);;
 
-        return self::concat(array_intersect_key(self::game('sc'), Util::mask2bits($schoolMask)), self::CONCAT_NONE);
+        return self::concat(array_intersect_key(self::game('sc'), Util::mask2bits($schoolMask)), self::CONCAT_NONE, $callback);
+    }
+
+    // aowow - custom: each school of a mask linked to its ?school page
+    public static function getMagicSchoolLinks(int $schoolMask) : string
+    {
+        return self::getMagicSchools($schoolMask, false, fn($name, $school) => '<a href="?school='.$school.'">'.$name.'</a>');
     }
 
     public static function getClassString(int $classMask, array &$ids = [], int $fmt = self::FMT_HTML) : string

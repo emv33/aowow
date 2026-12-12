@@ -1750,7 +1750,7 @@ class NpcBaseResponse extends TemplateResponse implements ICache
             if ((1 << $idx) & $this->subject->getField('schoolImmuneMask'))
                 $tmpRes[] = '[tooltip=tooltip_immune][span class="tip moneyschool'.$sc.'"]∞[/span][/tooltip]';
             else if ($res[$idx])
-                $tmpRes[] = '[span class="moneyschool'.$sc.'"]'.$res[$idx].'[/span]';
+                $tmpRes[] = '[url=?school='.$idx.'][span class="moneyschool'.$sc.'"]'.$res[$idx].'[/span][/url]';   // aowow - custom: link to ?school (upstream: no link)
         }
 
         if ($tmpRes)
@@ -1765,7 +1765,7 @@ class NpcBaseResponse extends TemplateResponse implements ICache
         // Melee Damage
         $melee = $this->subject->getBaseStats('melee');
         if ($_ = $this->subject->getField('dmgSchool'))     // magic damage
-            $stats['melee'] = Lang::npc('melee').Lang::nf($melee[0]).' - '.Lang::nf($melee[1]).Lang::main('parensFmt', ['', Lang::game('sc', $_)]);
+            $stats['melee'] = Lang::npc('melee').Lang::nf($melee[0]).' - '.Lang::nf($melee[1]).Lang::main('parensFmt', ['', '[url=?school='.$_.']'.Lang::game('sc', $_).'[/url]']);   // aowow - custom: link to ?school (upstream: plain name)
         else                                                // phys. damage
             $stats['melee'] = Lang::npc('melee').Lang::nf($melee[0]).' - '.Lang::nf($melee[1]);
 
@@ -1820,7 +1820,7 @@ class NpcBaseResponse extends TemplateResponse implements ICache
             // Melee Damage
             $melee = $this->altNPCs->getBaseStats('melee');
             if ($_ = $this->altNPCs->getField('dmgSchool')) // magic damage
-                $modes['melee'][] = sprintf($modeRow, $m, Lang::nf($melee[0]).' - '.Lang::nf($melee[1]).Lang::main('parensFmt', ['', Lang::game('sc', $_)]));
+                $modes['melee'][] = sprintf($modeRow, $m, Lang::nf($melee[0]).' - '.Lang::nf($melee[1]).Lang::main('parensFmt', ['', '[url=?school='.$_.']'.Lang::game('sc', $_).'[/url]']));   // aowow - custom: link to ?school (upstream: plain name)
             else                                            // phys. damage
                 $modes['melee'][] = sprintf($modeRow, $m, Lang::nf($melee[0]).' - '.Lang::nf($melee[1]));
 

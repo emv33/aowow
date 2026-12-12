@@ -144,6 +144,7 @@ spl_autoload_register(function (string $class) : void
             break;
         case __NAMESPACE__.'\AttributeIndex':               // aowow - custom
         case __NAMESPACE__.'\TrAttributeList':
+        case __NAMESPACE__.'\TrAttributeDetail':
             require_once 'includes/components/AttributeIndex/AttributeIndex.class.php';
             break;
         case __NAMESPACE__.'\SpawnTab':                     // aowow - custom

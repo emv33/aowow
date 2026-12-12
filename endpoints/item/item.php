@@ -399,6 +399,26 @@ class ItemBaseResponse extends TemplateResponse implements ICache
         // id
         $infobox[] = Lang::item('id') . $this->typeId;
 
+        // aowow - custom start: the item stat types it carries and the schools of its damage, each on its own page
+        $mods = [];
+        for ($i = 1; $i <= 10; $i++)
+            if ($this->subject->getField('statValue'.$i) && AttributeIndex::isValid(AttributeIndex::PAGE_ITEM_MOD, $_ = $this->subject->getField('statType'.$i)))
+                $mods[$_] = '[url=?'.AttributeIndex::PAGE_ITEM_MOD.'='.$_.']'.Lang::attribute('itemMod', $_).'[/url]';
+
+        if ($mods)
+            $infobox[] = Lang::attribute('itemStatTypes').Lang::main('colon').implode(', ', $mods);
+
+        $schools = [];
+        for ($i = 1; $i <= 2; $i++)
+            if ($this->subject->getField('dmgMax'.$i) > 0)
+                $schools[$_ = $this->subject->getField('dmgType'.$i)] = '[url=?'.AttributeIndex::PAGE_SCHOOL.'='.$_.']'.Lang::game('sc', $_).'[/url]';
+
+        if ($schools)
+            $infobox[] = Lang::attribute('damageSchool').Lang::main('colon').implode(', ', $schools);
+
+        array_push($infobox, ...AttributeIndex::infoboxBacklinks(Type::ITEM, $this->typeId));
+        // aowow - custom end
+
         // icon
         if ($_ = $this->subject->getField('iconId'))
         {

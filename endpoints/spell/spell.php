@@ -2992,7 +2992,7 @@ class SpellBaseResponse extends TemplateResponse implements ICache
         $list[] = Lang::spell('_procOn').$this->fmtStaffTip($names('procFlags', $flags), 'ProcFlags: '.Util::asHex($flags));
 
         if ($e['SchoolMask'])
-            $list[] = Lang::spell('_procSchool').$this->fmtStaffTip(Lang::getMagicSchools($e['SchoolMask']), 'SchoolMask: '.Util::asHex($e['SchoolMask']));
+            $list[] = Lang::spell('_procSchool').$this->fmtStaffTip(Lang::getMagicSchoolLinks($e['SchoolMask']), 'SchoolMask: '.Util::asHex($e['SchoolMask']));   // aowow - custom: each school links to ?school (upstream: plain names)
 
         if ($flags & self::SPELL_PROC_FLAG_MASK)
         {
@@ -3061,12 +3061,10 @@ class SpellBaseResponse extends TemplateResponse implements ICache
     private function createSpellSchool() : void
     {
         $schools = $this->subject->getField('schoolMask');
-        if (!($text = Lang::getMagicSchools($schools)))
+        if (!($text = Lang::getMagicSchoolLinks($schools)))   // aowow - custom: each school links to ?school (upstream: one link to ?spells&filter=sc=)
             return;
 
-        $sc = implode(':', Util::mask2bits($schools));
-
-        $this->school = $this->fmtStaffTip('<a href="?spells&filter=sc='.$sc.'">'.$text.'</a>', Util::asHex($schools));
+        $this->school = $this->fmtStaffTip($text, Util::asHex($schools));
     }
 
     // aowow - custom: mirrors SpellInfo::GetAttackType() (0: main hand, 1: off hand, 2: ranged)
@@ -3768,7 +3766,7 @@ class SpellBaseResponse extends TemplateResponse implements ICache
         if ($effIdOrAura == -SPELL_AURA_MOD_POWER_COST_SCHOOL_PCT)
             $fmt = '%s%%';
 
-        if ($_ = Lang::getMagicSchools($effMV))
+        if ($_ = Lang::getMagicSchoolLinks($effMV))        // aowow - custom: link to ?school (upstream: plain names)
             $nameMV = $this->fmtStaffTip($_, 'MiscValue: '.Util::asHex($effMV));
 
         // (SpellInfo::CalcPowerCost)
@@ -3818,12 +3816,12 @@ class SpellBaseResponse extends TemplateResponse implements ICache
                 => '%s'
         };
 
-        if ($_ = Lang::getMagicSchools($effMV))
+        if ($_ = Lang::getMagicSchoolLinks($effMV))        // aowow - custom: link to ?school (upstream: plain names)
             $nameMV = $this->fmtStaffTip($_, 'MiscValue: '.Util::asHex($effMV));
 
         if ($effIdOrAura == -SPELL_AURA_MOD_SPELL_DAMAGE_OF_STAT_PERCENT || $effIdOrAura == -SPELL_AURA_MOD_RESISTANCE_OF_STAT_PERCENT)
             if ($_ = Lang::game('stats', $effMVB))
-                $nameMVB = $this->fmtStaffTip($_, 'MiscValueB: '.$effMVB);
+                $nameMVB = $this->fmtStaffTip('<a href="?stat='.$effMVB.'">'.$_.'</a>', 'MiscValueB: '.$effMVB);   // aowow - custom: link to ?stat (upstream: plain name)
 
         return [$nameMV ?? null, $nameMVB ?? null, null, [$effMin, $effMax, $fmt, null]];
     }
@@ -3853,13 +3851,12 @@ class SpellBaseResponse extends TemplateResponse implements ICache
             $fmt = '%s%%';
 
             if ($_ = Lang::game('stats', $effMVB))
-                $nameMVB = $this->fmtStaffTip($_, 'MiscValueB: '.$effMVB);
+                $nameMVB = $this->fmtStaffTip('<a href="?stat='.$effMVB.'">'.$_.'</a>', 'MiscValueB: '.$effMVB);   // aowow - custom: link to ?stat (upstream: plain name)
         }
 
-        if ($_ = Lang::exist('spell', 'combatRatingMask', $effMV))
-            $nameMV = $this->fmtStaffTip($_, 'MiscValue: '.Util::asHex($effMV));
-        else if ($_ = array_intersect_key(Lang::spell('combatRating'), Util::mask2bits($effMV)))
-            $nameMV = $this->fmtStaffTip(lang::concat($_, Lang::CONCAT_NONE), 'MiscValue: '.Util::asHex($effMV));
+        // aowow - custom: each rating links to ?combatrating; a named group (hit, crit, resilience) is spelled out so every rating in it links
+        if ($_ = array_intersect_key(Lang::spell('combatRating'), Util::mask2bits($effMV)))
+            $nameMV = $this->fmtStaffTip(Lang::concat($_, Lang::CONCAT_NONE, fn($name, $cr) => '<a href="?combatrating='.$cr.'">'.$name.'</a>'), 'MiscValue: '.Util::asHex($effMV));
 
         return [$nameMV ?? null, $nameMVB ?? null, null, [$effMin, $effMax, $fmt ?? null, null]];
     }
@@ -3927,7 +3924,7 @@ class SpellBaseResponse extends TemplateResponse implements ICache
         if ($effMV < 0)
             $nameMV = $this->fmtStaffTip(Lang::main('all'), 'MiscValue: '.$effMV);
         else if ($_ = Lang::game('stats', $effMV))
-            $nameMV = $this->fmtStaffTip($_, 'MiscValue: '.$effMV);
+            $nameMV = $this->fmtStaffTip('<a href="?stat='.$effMV.'">'.$_.'</a>', 'MiscValue: '.$effMV);   // aowow - custom: link to ?stat (upstream: plain name)
 
         return [$nameMV ?? null, null, null, [$effMin, $effMax, $fmt, null]];
     }

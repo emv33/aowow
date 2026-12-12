@@ -88,6 +88,9 @@ class EnchantmentBaseResponse extends TemplateResponse implements ICache
         // id
         $infobox[] = Lang::enchantment('id') . $this->typeId;
 
+        // aowow - custom: the stats, ratings and schools it raises, each on its own page
+        array_push($infobox, ...AttributeIndex::infoboxBacklinks(Type::ENCHANTMENT, $this->typeId));
+
         // original name
         if (Lang::getLocale() != Locale::EN)
             $infobox[] = Util::ucFirst(Lang::lang(Locale::EN->value) . Lang::main('colon')) . '[copy button=false]'.$this->subject->getField('name_loc0').'[/copy][/li]';
@@ -151,8 +154,14 @@ class EnchantmentBaseResponse extends TemplateResponse implements ICache
                         'tip'   => $_tip,
                         'icon'  => null
                     );
-                    if ($_ty == ENCHANTMENT_TYPE_RESISTANCE)
-                        $this->effects[$i]['name'] .= Lang::main('colon').'('.$this->fmtStaffTip(Lang::getMagicSchools(1 << $_obj), 'Object: '.$_obj).')';
+                    if ($_ty == ENCHANTMENT_TYPE_RESISTANCE)    // aowow - custom: link to ?school (upstream: plain name)
+                        $this->effects[$i]['name'] .= Lang::main('colon').'('.$this->fmtStaffTip(Lang::getMagicSchoolLinks(1 << $_obj), 'Object: '.$_obj).')';
+                    // aowow - custom start: the stat type links to ?itemmod, + weapon damage to the physical ?school it is listed on
+                    else if ($_ty == ENCHANTMENT_TYPE_STAT && AttributeIndex::isValid(AttributeIndex::PAGE_ITEM_MOD, $_obj))
+                        $this->effects[$i]['link'] = '?'.AttributeIndex::PAGE_ITEM_MOD.'='.$_obj;
+                    else if ($_ty == ENCHANTMENT_TYPE_DAMAGE)
+                        $this->effects[$i]['name'] .= Lang::main('colon').'('.Lang::getMagicSchoolLinks(1 << SPELL_SCHOOL_NORMAL).')';
+                    // aowow - custom end
             }
         }
 

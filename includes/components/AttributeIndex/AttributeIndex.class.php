@@ -267,6 +267,211 @@ class AttributeIndex
         return $result;
     }
 
+    public const string PAGE_SCHOOL   = 'school';
+    public const string PAGE_STAT     = 'stat';
+    public const string PAGE_RATING   = 'combatrating';
+    public const string PAGE_ITEM_MOD = 'itemmod';
+
+    public static function isValid(string $page, int $id) : bool
+    {
+        return match ($page)
+        {
+            self::PAGE_SCHOOL   => $id >= 0 && $id <= self::MAX_SCHOOL,
+            self::PAGE_STAT     => $id >= 0 && $id <= self::MAX_STAT,
+            self::PAGE_RATING   => $id >= 0 && $id <= self::MAX_RATING,
+            self::PAGE_ITEM_MOD => isset(self::ITEM_MODS[$id]),
+            default             => false
+        };
+    }
+
+    // the item / enchantment stat column (::item_stats) an ItemModType is kept in
+    public static function itemModColumn(int $mod) : string
+    {
+        return Stat::getJsonString(self::statForItemMod($mod));
+    }
+
+    /**
+     * items carrying an ItemModType themselves: one of their stat_typeN with a value, or a ScalingStatDistribution (heirlooms) naming it
+     *
+     * @return array DBTypeList condition for ItemList
+     */
+    public static function itemModItemConditions(int $mod) : array
+    {
+        $cnd = [DB::OR];
+        for ($i = 1; $i <= 10; $i++)
+            $cnd[] = [DB::AND, ['statType'.$i, $mod], ['statValue'.$i, 0, '!']];
+
+        // ItemList::__construct(): scaling needs both a distribution and a value; initScalingStats() only reads a positive statMod
+        if ($mod > 0 && ($ssd = self::ssdIdsFor($mod)))
+            $cnd[] = [DB::AND, ['scalingStatDistribution', $ssd], ['scalingStatValue', 0, '>']];
+
+        return $cnd;
+    }
+
+    // enchantments with an ENCHANTMENT_TYPE_STAT effect of this ItemModType
+    public static function itemModEnchantmentConditions(int $mod) : array
+    {
+        $cnd = [DB::OR];
+        for ($i = 1; $i <= 3; $i++)
+            $cnd[] = [DB::AND, ['type'.$i, ENCHANTMENT_TYPE_STAT], ['object'.$i, $mod]];
+
+        return $cnd;
+    }
+
+    public static function ssdIdsFor(int $mod) : array
+    {
+        static $ssd = null;
+
+        if ($ssd === null)
+        {
+            $ssd = [];
+            foreach (DB::Aowow()->selectAssoc('SELECT * FROM ::scalingstatdistribution') ?: [] as $row)
+                for ($i = 1; $i <= 10; $i++)
+                    if (($row['statMod'.$i] ?? 0) > 0)
+                        $ssd[$row['statMod'.$i]][$row['id']] = $row['id'];
+        }
+
+        return array_values($ssd[$mod] ?? []);
+    }
+
+    /**
+     * the lists a page shows for one id, in tab order
+     *
+     * @return array key => [Type::*, DBTypeList conditions, search url or null]
+     */
+    public static function tabs(string $page, int $id) : array
+    {
+        $gt0 = fn(string $col) => [$col, 0, '>'];
+
+        switch ($page)
+        {
+            case self::PAGE_SCHOOL:
+                $res  = self::resistStat($id);
+                $tabs = array(
+                    'ofSchool' => [Type::SPELL,       [['schoolMask', 1 << $id, '&']],                                          '?spells&filter=sc='.$id],
+                    'auras'    => [Type::SPELL,       [self::spellConditions(self::FILTER_SCHOOL, $id)],                         '?spells&filter=cr='.self::FILTER_SCHOOL.';crs='.$id.';crv=0'],
+                    'weapons'  => [Type::ITEM,        [[DB::OR, [DB::AND, ['dmgType1', $id], $gt0('dmgMax1')], [DB::AND, ['dmgType2', $id], $gt0('dmgMax2')]]], '?items&filter=cr='.self::ITEM_FILTER_DMG_TYPE.';crs='.$id.';crv=0']
+                );
+
+                if ($pow = self::powerStat($id))
+                {
+                    $col = Stat::getJsonString($pow);
+                    $fi  = Stat::getFilterCriteriumId($pow);
+                    $tabs['powItems']        = [Type::ITEM,        [$gt0('is.'.$col)], self::statFilter('items', $fi)];
+                    $tabs['powEnchantments'] = [Type::ENCHANTMENT, [$gt0('is.'.$col)], self::statFilter('enchantments', $fi)];
+                }
+                else                                        // physical: +weapon damage, only the enchantment filter searches it
+                    $tabs['powEnchantments'] = [Type::ENCHANTMENT, [$gt0('is.'.Stat::getJsonString(Stat::WEAPON_DAMAGE))], self::statFilter('enchantments', self::ENCH_FILTER_WEAPON_DMG)];
+
+                $tabs['meleeNpcs'] = [Type::NPC, [['dmgSchool', $id]], '?npcs&filter=cr='.self::NPC_FILTER_MELEE_SCHOOL.';crs='.$id.';crv=0'];
+
+                $col = Stat::getJsonString($res);
+                $fi  = Stat::getFilterCriteriumId($res);
+                $tabs['resItems']        = [Type::ITEM,        [$gt0('is.'.$col)], self::statFilter('items', $fi)];
+                $tabs['resEnchantments'] = [Type::ENCHANTMENT, [$gt0('is.'.$col)], self::statFilter('enchantments', $fi)];
+
+                if ($fi = self::npcResistFilter($id))
+                    $tabs['resNpcs'] = [Type::NPC, [$gt0('resistance'.$id)], self::statFilter('npcs', $fi)];
+
+                return $tabs;
+            case self::PAGE_STAT:
+                $mod = self::itemModForStat($id);
+                $col = self::itemModColumn($mod);
+                $fi  = Stat::getFilterCriteriumId(self::statForItemMod($mod));
+                return array(
+                    'auras'        => [Type::SPELL,       [self::spellConditions(self::FILTER_STAT, $id)], '?spells&filter=cr='.self::FILTER_STAT.';crs='.$id.';crv=0'],
+                    'items'        => [Type::ITEM,        [$gt0('is.'.$col)],                              self::statFilter('items', $fi)],
+                    'enchantments' => [Type::ENCHANTMENT, [$gt0('is.'.$col)],                              self::statFilter('enchantments', $fi)]
+                );
+            case self::PAGE_RATING:
+                $tabs = ['auras' => [Type::SPELL, [self::spellConditions(self::FILTER_RATING, $id)], '?spells&filter=cr='.self::FILTER_RATING.';crs='.$id.';crv=0']];
+                if (!($mods = self::itemModsForRating($id)))
+                    return $tabs;
+
+                $cnd = [DB::OR];
+                $fi  = [];
+                foreach ($mods as $mod)
+                {
+                    $cnd[] = $gt0('is.'.self::itemModColumn($mod));
+                    $fi[]  = Stat::getFilterCriteriumId(self::statForItemMod($mod));
+                }
+
+                // the search only reaches the ratings the client has a criterion for - the "taken" ones have none
+                $search = !in_array(null, $fi, true);
+                $tabs['items']        = [Type::ITEM,        [$cnd], $search ? self::statFilter('items', ...$fi) : null];
+                $tabs['enchantments'] = [Type::ENCHANTMENT, [$cnd], $search ? self::statFilter('enchantments', ...$fi) : null];
+                return $tabs;
+            case self::PAGE_ITEM_MOD:
+                return array(
+                    'items'        => [Type::ITEM,        [self::itemModItemConditions($id)],        null],
+                    'enchantments' => [Type::ENCHANTMENT, [self::itemModEnchantmentConditions($id)], null]
+                );
+        }
+
+        return [];
+    }
+
+    /**
+     * infobox lines leading from an item or enchantment to every ?stat, ?combatrating and ?school tab listing it,
+     * read off its ::item_stats row the way AttributeIndex::tabs() reads them
+     *
+     * @param  int $type Type::ITEM | Type::ENCHANTMENT
+     * @return array markup lines
+     */
+    public static function infoboxBacklinks(int $type, int $typeId) : array
+    {
+        $row = DB::Aowow()->selectRow('SELECT * FROM ::item_stats WHERE `type` = %i AND `typeId` = %i', $type, $typeId);
+        if (!$row)
+            return [];
+
+        $has   = fn(string $col) => ($row[$col] ?? 0) > 0;
+        $colon = Lang::main('colon');
+        $lines = [];
+
+        $stats = [];
+        for ($s = 0; $s <= self::MAX_STAT; $s++)
+            if ($has(self::itemModColumn(self::itemModForStat($s))))
+                $stats[] = '[url=?'.self::PAGE_STAT.'='.$s.']'.Lang::game('stats', $s).'[/url]';
+
+        if ($stats)
+            $lines[] = Lang::attribute('stats').$colon.implode(', ', $stats);
+
+        $ratings = [];
+        for ($cr = 0; $cr <= self::MAX_RATING; $cr++)
+            foreach (self::itemModsForRating($cr) as $mod)
+                if ($has(self::itemModColumn($mod)))
+                {
+                    $ratings[] = '[url=?'.self::PAGE_RATING.'='.$cr.']'.Lang::spell('combatRating', $cr).'[/url]';
+                    break;
+                }
+
+        if ($ratings)
+            $lines[] = Lang::attribute('combatRatings').$colon.implode(', ', $ratings);
+
+        $power = [];
+        $res   = [];
+        for ($s = 0; $s <= self::MAX_SCHOOL; $s++)
+        {
+            $link = '[url=?'.self::PAGE_SCHOOL.'='.$s.']'.Lang::game('sc', $s).'[/url]';
+
+            // physical: + weapon damage, which only enchantments are listed for
+            $pow = self::powerStat($s) ?? ($type == Type::ENCHANTMENT ? Stat::WEAPON_DAMAGE : null);
+            if ($pow && $has(Stat::getJsonString($pow)))
+                $power[] = $link;
+
+            if ($has(Stat::getJsonString(self::resistStat($s))))
+                $res[] = $link;
+        }
+
+        if ($power)
+            $lines[] = Lang::attribute('strengthens').$colon.implode(', ', $power);
+
+        if ($res)
+            $lines[] = Lang::attribute('resists').$colon.implode(', ', $res);
+
+        return $lines;
+    }
+
     // a filter link for a numeric stat criterion: any value above 0
     public static function statFilter(string $page, int ...$criteria) : string
     {
@@ -306,10 +511,10 @@ trait TrAttributeList
         ), 'attribute', 'attribute'));
     }
 
-    // [count, link]; the link only while there is something to find
-    private static function countCell(int $n, ?string $url) : array
+    // [count, link to the tab listing them on the id's own page]
+    private function countCell(int $n, int $id, string $key) : array
     {
-        return $n && $url ? [$n, $url] : [$n];
+        return $n ? [$n, '?'.$this->detailPage.'='.$id.'#'.strtolower($key)] : [0];
     }
 
     protected function generateMetadata(bool $useArticle = true) : void
@@ -322,6 +527,100 @@ trait TrAttributeList
         $this->buildBasicMetadata(Lang::meta('description', 'genList', [$this->h1]));
 
         $this->buildLdJson();
+    }
+}
+
+/*
+ * one id of one of the four enums: an infobox from the endpoint, then a tab for every list AttributeIndex::tabs() knows for it
+ */
+trait TrAttributeDetail
+{
+    use TrDetailPage, TrCache;
+
+    protected  int    $cacheType         = CACHE_TYPE_DETAIL_PAGE;
+    protected  int    $requiredViewGroup = U_GROUP_STAFF;
+    protected  string $template          = 'detail-page-generic';
+
+    public int $typeId = 0;
+
+    public function __construct(string $id)
+    {
+        parent::__construct($id);
+
+        $this->typeId = intVal($id);
+    }
+
+    abstract private function attributeName() : string;
+    abstract private function attributeInfobox() : array;
+
+    protected function generate() : void
+    {
+        if (!AttributeIndex::isValid($this->pageName, $this->typeId))
+            $this->generateNotFound(Lang::attribute($this->listTitle), Lang::attribute('notFound'));
+
+        $this->h1 = $this->attributeName();
+
+        array_unshift($this->title, $this->h1, Lang::attribute($this->listTitle));
+
+        $this->redButtons = [BUTTON_LINKS => false, BUTTON_WOWHEAD => false];
+
+        $colon   = Lang::main('colon');
+        $infobox = [Lang::attribute('id').$colon.$this->typeId, ...$this->attributeInfobox()];
+
+        $this->infobox = new InfoboxMarkup($infobox, ['allow' => Markup::CLASS_STAFF, 'dbpage' => true], 'infobox-contents0');
+
+        $this->lvTabs = new Tabs(['parent' => "\$\$WH.ge('tabs-generic')"], 'tabsRelated', true);
+
+        foreach (AttributeIndex::tabs($this->pageName, $this->typeId) as $key => [$type, $conditions, $search])
+            $this->addAttributeListTab($key, $type, $conditions, $search);
+
+        parent::generate();
+    }
+
+    private function addAttributeListTab(string $key, int $type, array $conditions, ?string $search) : void
+    {
+        $list = match ($type)
+        {
+            Type::SPELL       => new SpellList($conditions),
+            Type::ITEM        => new ItemList($conditions),
+            Type::ENCHANTMENT => new EnchantmentList($conditions),
+            Type::NPC         => new CreatureList($conditions)
+        };
+
+        if ($list->error)
+            return;
+
+        $note = Lang::exist('attribute', 'notes', $this->pageName.'_'.$key) ?? Lang::attribute('notes', $key);
+        if ($search)
+            $note .= ' <a href="'.$search.'">'.Lang::attribute('search').'</a>';
+
+        $opts = array(
+            'data' => $list->getListviewData(),
+            'id'   => strtolower($key),
+            'name' => Lang::exist('attribute', 'tabs', $this->pageName.'_'.$key) ?? Lang::attribute('tabs', $key),
+            'note' => $note
+        );
+
+        $addIn = '';
+        switch ($type)
+        {
+            case Type::SPELL:
+                $this->extendGlobalData($list->getJSGlobals(GLOBALINFO_SELF | GLOBALINFO_RELATED));
+                if (!$list->hasSetFields('skillLines'))
+                    $opts['hiddenCols'] = ['skill'];
+                break;
+            case Type::ENCHANTMENT:
+                $this->extendGlobalData($list->getJSGlobals());
+                $addIn = 'enchantment';
+                break;
+            case Type::NPC:
+                $this->addDataLoader('zones');
+                // no break
+            default:
+                $this->extendGlobalData($list->getJSGlobals(GLOBALINFO_SELF));
+        }
+
+        $this->lvTabs->addListviewTab(new Listview($opts, $list::$brickFile, $addIn));
     }
 }
 

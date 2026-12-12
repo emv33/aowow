@@ -33,6 +33,31 @@ Listview.templates.attribute = {
         };
     },
 
+    getItemLink: function(t) {
+        return t.link;
+    },
+
+    // [[text, url or null], ..], comma separated
+    linkList: function(td, list) {
+        for (var i = 0; i < list.length; ++i) {
+            if (i)
+                $WH.ae(td, $WH.ct(LANG.comma));
+
+            if (list[i][1]) {
+                var a = $WH.ce('a');
+                a.href = list[i][1];
+                $WH.ae(a, $WH.ct(list[i][0]));
+                $WH.ae(td, a);
+            }
+            else
+                $WH.ae(td, $WH.ct(list[i][0]));
+        }
+    },
+
+    effectText: function(t) {
+        return (t.effect || []).map(e => e[0]).join(LANG.comma);
+    },
+
     itemModText: function(t) {
         return (t.itemMods || []).map(m => m[1] + ' (' + m[0] + ')').join(LANG.comma);
     },
@@ -62,8 +87,11 @@ Listview.templates.attribute = {
             align: 'left',
             value: 'name',
             compute: function(t, td) {
-                td.style.fontFamily = 'Verdana, sans-serif';
-                $WH.ae(td, $WH.ct(t.name));
+                var a = $WH.ce('a');
+                a.style.fontFamily = 'Verdana, sans-serif';
+                a.href = this.getItemLink(t);
+                $WH.ae(a, $WH.ct(t.name));
+                $WH.ae(td, a);
 
                 // ITEM_MOD_SPELL_HEALING_DONE / _DAMAGE_DONE: Player::_ApplyItemBonuses() skips them
                 if (t.ignored) {
@@ -106,7 +134,7 @@ Listview.templates.attribute = {
             align: 'left',
             hidden: true,
             compute: function(t, td) {
-                $WH.ae(td, $WH.ct(Listview.templates.attribute.itemModText(t)));
+                Listview.templates.attribute.linkList(td, (t.itemMods || []).map(m => [m[1] + ' (' + m[0] + ')', '?itemmod=' + m[0]]));
             },
             getVisibleText: function(t) {
                 return Listview.templates.attribute.itemModText(t);
@@ -126,13 +154,13 @@ Listview.templates.attribute = {
                 if (t.ignored)
                     td.className = 'q0';
 
-                $WH.ae(td, $WH.ct(t.effect || ''));
+                Listview.templates.attribute.linkList(td, t.effect || []);
             },
             getVisibleText: function(t) {
-                return t.effect || '';
+                return Listview.templates.attribute.effectText(t);
             },
             sortFunc: function(a, b, col) {
-                return $WH.strcmp(a.effect || '', b.effect || '');
+                return $WH.strcmp(Listview.templates.attribute.effectText(a), Listview.templates.attribute.effectText(b));
             }
         }
         // the count columns are pushed below, once countCol() exists

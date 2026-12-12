@@ -60,7 +60,10 @@ foreach ($this->effects as $i => $e):
                         <td colspan="3" style="line-height: 17px">
 
 <?php
-    echo '                            '.$e['name'].($e['tip'] ? Lang::main('colon').'(<span '.($e['tip'][0] ? 'class="tip" ' : '').'id="efftip-'.$i.'"></span>)' : '').'<small>';
+    $tipSpan = '<span '.($e['tip'][0] ?? null ? 'class="tip" ' : '').'id="efftip-'.$i.'"></span>';
+    if (!empty($e['link']))                                 // aowow - custom: the stat type links to its ?itemmod page
+        $tipSpan = '<a href="'.$e['link'].'">'.$tipSpan.'</a>';
+    echo '                            '.$e['name'].($e['tip'] ? Lang::main('colon').'('.$tipSpan.')' : '').'<small>';
 
     if ($e['value']):
         echo '<br />'.Lang::spell('_value').Lang::main('colon').$e['value'];
