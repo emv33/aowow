@@ -120,9 +120,10 @@ class ZonesBaseResponse extends TemplateResponse implements ICache
         $this->lvTabs = new Tabs(['parent' => "\$\$WH.ge('tabs-generic')"]);
 
         $this->lvTabs->addListviewTab(new Listview(array(
-            'data'       => $zones->getListviewData(),
-            'visibleCols'=> $visibleCols ?: null,
-            'hiddenCols' => $hiddenCols  ?: null
+            'data'          => $zones->getListviewData(),
+            'nItemsPerPage' => 50,                          // aowow - custom: the sub-areas this fork lists make it too long for one page (upstream: template's -1, all rows)
+            'visibleCols'   => $visibleCols ?: null,
+            'hiddenCols'    => $hiddenCols  ?: null
         ), ZoneList::$brickFile));
 
 
