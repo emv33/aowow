@@ -3780,6 +3780,31 @@ Listview.templates = {
                     return buff;
                 }
             },
+            // aowow - custom start: the zone an area lies in, shown when the list holds one
+            {
+                id: 'parentzone',
+                name: LANG.lvzone_partof,
+                type: 'text',
+                value: 'parentname',
+                hidden: true,
+                compute: function(zone, td) {
+                    if (!zone.parentArea) {
+                        return;
+                    }
+
+                    var a = $WH.ce('a');
+                    a.href = '?zone=' + zone.parentArea;
+                    $WH.st(a, zone.parentname);
+                    $WH.ae(td, a);
+                },
+                getVisibleText: function(zone) {
+                    return zone.parentname || '';
+                },
+                sortFunc: function(a, b, col) {
+                    return $WH.strcmp(a.parentname || '', b.parentname || '');
+                }
+            },
+            // aowow - custom end
             {
                 id: 'level',
                 name: LANG.level,
@@ -3958,7 +3983,25 @@ Listview.templates = {
 
         getItemLink: function(zone) {
             return '?zone=' + zone.id;
+        },
+
+        // aowow - custom start: show the parent zone column once any row lies in another zone
+        onBeforeCreate: function() {
+            for (var i in this.columns) {
+                if (this.columns[i].id != 'parentzone' || $WH.in_array(this.visibility, parseInt(i)) != -1 || $WH.in_array(this.hiddenCols, 'parentzone') != -1) {
+                    continue;
+                }
+
+                for (var j in this.data) {
+                    if (this.data[j].parentArea) {
+                        this.visibility.push(parseInt(i));
+                        this.visibility.sort(function(a, b) { return a - b; });
+                        break;
+                    }
+                }
+            }
         }
+        // aowow - custom end
     },
 
     holiday: {

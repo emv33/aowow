@@ -2855,6 +2855,7 @@ var LANG = {
 
     lvzone_xman: "$1 игроков",
     lvzone_xvx:  "$1x$2",
+    lvzone_partof: "Часть зоны", // aowow - custom
 
     lvpet_exotic: "Экзотический",
 

@@ -57,6 +57,10 @@ class ZoneList extends DBTypeList
     {
         $data = [];
 
+        // aowow - custom: name the zone an area lies in
+        $parentIds = array_filter(array_unique($this->getAllFields('parentArea')));
+        $parents   = $parentIds ? (new ZoneList([['id', $parentIds]]))->getAllFields('name', true) : [];
+
         foreach ($this->iterate() as $__)
         {
             $data[$this->id] = array(
@@ -85,6 +89,14 @@ class ZoneList extends DBTypeList
 
             if ($_ = $this->curTpl['levelHeroic'])
                 $data[$this->id]['heroicLevel'] = $_;
+
+            // aowow - custom start
+            if (($_ = $this->curTpl['parentArea']) && isset($parents[$_]))
+            {
+                $data[$this->id]['parentArea'] = $_;
+                $data[$this->id]['parentname'] = $parents[$_];
+            }
+            // aowow - custom end
         }
 
         return $data;

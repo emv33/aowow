@@ -2903,6 +2903,7 @@ var LANG = {
 
     lvzone_xman: "$1-player",
     lvzone_xvx:  "$1v$2",
+    lvzone_partof: "Part of", // aowow - custom
 
     lvpet_exotic: "Exotic",
 
