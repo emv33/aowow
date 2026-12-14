@@ -70,6 +70,9 @@ class User
         if (!self::$ip)
             return false;
 
+        if (Cfg::get('ACC_DISABLED'))                       // aowow - custom: accounts disabled, nobody is logged in
+            return false;
+
 
         # check IP bans #
 
@@ -559,6 +562,9 @@ class User
 
         if (Cfg::get('PUBLIC_ACCESS'))                      // aowow - custom
             $gUser['publicAccess'] = 1;
+
+        if (Cfg::get('ACC_DISABLED'))                       // aowow - custom
+            $gUser['noAccounts'] = 1;
 
         if (!self::isLoggedIn() || self::isBanned())
             return $gUser;

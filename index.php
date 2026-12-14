@@ -39,6 +39,10 @@ if (($page = array_key_first($query)) !== null)
     $pageParam = $query[$page] ?? '';
 }
 
+// aowow - custom: accounts disabled, no account page answers (signing in, registering, recovery, settings)
+if ($pageCall == 'account' && Cfg::get('ACC_DISABLED'))
+    (new TemplateResponse($pageParam))->generateError($pageCall);
+
 // remove wh seo (type=typeId/urlized-name)
 if (Type::getIndexFrom(Type::IDX_FILE_STR, $pageCall) && strpos('/', $pageParam))
     $pageParam = explode('/', $pageParam)[0];

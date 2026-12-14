@@ -7,7 +7,7 @@
 ?>
 
 <?php
-if ($this->contribute):
+if ($this->contribute && !\Aowow\Cfg::get('ACC_DISABLED')):  // aowow - custom: nothing to contribute without accounts
 ?>
 
 <div class="clear"></div>

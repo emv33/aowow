@@ -72,6 +72,12 @@ function ss_appendSticky()
     {
         var a;
 
+        if (g_user.noAccounts)                              // aowow - custom: accounts disabled, nothing to submit
+        {
+            $(_).closest('tr').prev('tr').addBack().css('display', 'none');
+            return;
+        }
+
         if (g_user.id > 0)
             a = '<a href="javascript:;" onclick="ss_submitAScreenshot(); return false">';
         else

@@ -4723,6 +4723,9 @@ Listview.templates = {
             if (!rating)
                 return;
 
+            if (g_user.noAccounts)                          // aowow - custom: accounts disabled
+                return;
+
             if (!g_user.id)
             {
                 this.voteError(comment, LANG.votelogin_tip);
@@ -4839,7 +4842,7 @@ Listview.templates = {
         createNote: function(div) {
             var sm = $WH.ce('small');
 
-            if (!g_user.commentban) {
+            if (!g_user.commentban && !g_user.noAccounts) { // aowow - custom: accounts disabled
                 var a = $WH.ce('a');
                 if (g_user.id > 0) {
                     a.href = 'javascript:;';
@@ -4947,7 +4950,7 @@ Listview.templates = {
                 foo = foo.replace('<a>', '<a href="javascript:;" onclick="co_addYourComment()" onmousedown="return false">');
                 s += foo;
             }
-            else {
+            else if (!g_user.noAccounts) {             // aowow - custom: accounts disabled
                 var foo = LANG.lvnodata_co3;
                 foo = foo.replace('<a>', '<a href="?account=signin">');
                 foo = foo.replace('<a>', '<a href="?account=signup">');
@@ -5317,7 +5320,7 @@ Listview.templates = {
         },
 
         createNote: function(div) {
-            if (typeof g_pageInfo == 'object' && g_pageInfo.type > 0) {
+            if (typeof g_pageInfo == 'object' && g_pageInfo.type > 0 && !g_user.noAccounts) {  // aowow - custom: accounts disabled
                 var sm = $WH.ce('small');
 
                 var a = $WH.ce('a');
@@ -5344,7 +5347,7 @@ Listview.templates = {
                     foo = foo.replace('<a>', '<a href="javascript:;" onclick="ss_submitAScreenshot()" onmousedown="return false">');
                     s += foo;
                 }
-                else {
+                else if (!g_user.noAccounts) {             // aowow - custom: accounts disabled
                     var foo = LANG.lvnodata_ss3;
                     foo = foo.replace('<a>', '<a href="?account=signin">');
                     foo = foo.replace('<a>', '<a href="?account=signup">');
@@ -5587,7 +5590,7 @@ Listview.templates = {
 
         createNote: function(div) {
             if (g_user && g_user.roles & (U_GROUP_ADMIN | U_GROUP_BUREAU | U_GROUP_VIDEO)) {
-                if (typeof g_pageInfo == 'object' && g_pageInfo.type > 0) {
+                if (typeof g_pageInfo == 'object' && g_pageInfo.type > 0 && !g_user.noAccounts) {  // aowow - custom: accounts disabled
                     var sm = $WH.ce('small');
 
                     var a = $WH.ce('a');
@@ -5616,7 +5619,7 @@ Listview.templates = {
                     foo = foo.replace('<a>', '<a href="javascript:;" onclick="vi_submitAVideo()" onmousedown="return false">');
                     s += foo;
                 }
-                else {
+                else if (!g_user.noAccounts) {             // aowow - custom: accounts disabled
                     var foo = LANG.lvnodata_vi3;
                     foo = foo.replace('<a>', '<a href="?account=signin">');
                     foo = foo.replace('<a>', '<a href="?account=signup">');

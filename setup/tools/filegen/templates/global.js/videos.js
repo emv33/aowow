@@ -98,6 +98,12 @@ function vi_appendSticky()
     {
         var a;
 
+        if (g_user.noAccounts)                              // aowow - custom: accounts disabled, nothing to suggest
+        {
+            $(_).closest('tr').prev('tr').addBack().css('display', 'none');
+            return;
+        }
+
         if (g_user.id > 0)
             a = '<a href="javascript:;" onclick="vi_submitAVideo(); return false">';
         else

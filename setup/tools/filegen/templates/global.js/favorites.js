@@ -113,6 +113,9 @@ var Favorites = new function()
 
     function createIcon(heading)
     {
+        if (g_user.noAccounts)                              // aowow - custom: accounts disabled, no favorites
+            return;
+
         _favIcon = $('<span/>', {
             'class': 'fav-star',
             mouseout: $WH.Tooltip.hide

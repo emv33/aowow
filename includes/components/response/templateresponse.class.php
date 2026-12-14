@@ -227,7 +227,7 @@ class TemplateResponse extends BaseResponse
     // by default goto login page
     protected function onUserGroupMismatch() : never
     {
-        if (User::isLoggedIn())
+        if (User::isLoggedIn() || Cfg::get('ACC_DISABLED'))   // aowow - custom: no sign in page to send guests to while accounts are disabled
             $this->generateError();
 
         $this->forwardToSignIn($_SERVER['QUERY_STRING'] ?? '');
