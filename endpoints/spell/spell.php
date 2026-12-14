@@ -37,8 +37,6 @@ class SpellBaseResponse extends TemplateResponse implements ICache
     public  string $school     = '';
     public ?string $dispel     = null;
     public ?string $mechanic   = null;
-    public ?int    $auraProc   = null;
-    public ?int    $maxTargets = null;
     public  string $stances    = '';
     public  string $stancesNot = '';
     public  string $cooldown   = '';
@@ -261,10 +259,8 @@ class SpellBaseResponse extends TemplateResponse implements ICache
             $this->dispel = Lang::game('dt', $_);
         if ($_ = $this->subject->getField('mechanic'))
             $this->mechanic = Lang::game('me', $_);
-        if (($_ = $this->subject->getField('maxAffectedTargets')) > 1)
-            $this->maxTargets = $_;
-        if (($_ = $this->subject->getField('procChance')) > 0 && $this->subject->canProc())
-            $this->auraProc = min(100, $_);
+        // aowow - custom: no Max targets / Aura proc chance rows; the attributes list names any max targets (1 included) and
+        // each effect its proc chance as the core uses it, from spell_proc (upstream: rows for maxAffectedTargets > 1 and the DBC procChance)
 
         $this->powerCost = $this->subject->createPowerCostForCurrent();
         $this->castTime  = $this->subject->createCastTimeForCurrent(false);
@@ -3226,11 +3222,6 @@ class SpellBaseResponse extends TemplateResponse implements ICache
         // Spell::CheckRange() / CheckCast(): SPELL_FACING_FLAG_INFRONT
         if ((int)$this->subject->getField('facingCasterFlags') & 0x1)
             $out[] = Lang::spell('reqFacing');
-
-        // SpellInfo::CheckShapeshift() / Spell::CheckCast(): the caster / target must (not) be in this aura state
-        foreach (['casterAuraState' => 'casterState', 'targetAuraState' => 'targetState', 'casterAuraStateNot' => 'casterStateNot', 'targetAuraStateNot' => 'targetStateNot'] as $col => $label)
-            if ($_ = (int)$this->subject->getField($col))
-                $out[] = Lang::spell($label).Lang::main('colon').(Lang::exist('spell', 'auraStates', $_) ?? $_);
 
         // Spell::update() / Unit::InterruptNonMeleeSpells(): what stops the cast
         if ($_ = $bits((int)$this->subject->getField('interruptFlags'), Lang::spell('interruptFlags')))

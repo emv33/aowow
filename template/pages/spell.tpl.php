@@ -155,24 +155,7 @@ endif;
                         <td><?=$this->gcd;?></td>
                     </tr>
 <?php
-if ($this->auraProc):
-?>
-                    <tr>
-                        <th><?=Lang::spell('_auraProc');?></th>
-                        <td><?=$this->auraProc;?>%</td>
-                    </tr>
-<?php
-endif;
-
-if ($this->maxTargets):
-?>
-                    <tr>
-                        <th><?=Lang::spell('_maxTargets');?></th>
-                        <td><?=$this->maxTargets;?></td>
-                    </tr>
-<?php
-endif;
-
+// aowow - custom: no Max targets / Aura proc chance rows, see SpellBaseResponse::generate() (upstream: shown here)
 if ($this->casterAura):
 ?>
                     <tr>

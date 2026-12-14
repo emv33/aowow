@@ -117,23 +117,10 @@ class ZonesBaseResponse extends TemplateResponse implements ICache
         if (!$zones->hasSetFields('type'))
             $hiddenCols[] = 'instancetype';
 
-        $lvData = $zones->getListviewData();
-        foreach ($zones->iterate() as $id => $zoneEntry)
-        {
-            if (!$zoneEntry['parentArea'])
-                continue;
-
-            $lvData[$id]['parent']   = 1;
-            $lvData[$id]['subzones'] = [$zoneEntry['parentArea']];
-        }
-
-        if ($parentIds = array_filter(array_unique($zones->getAllFields('parentArea'))))
-            $this->extendGlobalData((new ZoneList([['id', $parentIds]]))->getJSGlobals());
-
         $this->lvTabs = new Tabs(['parent' => "\$\$WH.ge('tabs-generic')"]);
 
         $this->lvTabs->addListviewTab(new Listview(array(
-            'data'          => $lvData,
+            'data'          => $zones->getListviewData(),   // aowow - custom: the parent zone has its own column, see ZoneList (upstream: $lvData, linking it under the name)
             'nItemsPerPage' => 50,                          // lvTemplate has -1 (all); WH doesn't show subzones, so it works for them.
             'visibleCols'   => $visibleCols ?: null,
             'hiddenCols'    => $hiddenCols  ?: null

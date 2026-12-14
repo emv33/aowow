@@ -2836,10 +2836,6 @@ $lang = array(
         // aowow - custom start: Spell.dbc target creature type, facing, aura states, interrupt flags, missile speed
         'targetCreatureType' => "Target type",
         'reqFacing'     => "Must face the target",
-        'casterState'   => "Caster must have aura state",
-        'targetState'   => "Target must have aura state",
-        'casterStateNot'=> "Caster must not have aura state",
-        'targetStateNot'=> "Target must not have aura state",
         'interruptedBy' => "Cast affected by",
         'interruptFlags'=> [0x01 => "Movement", 0x02 => "Pushback", 0x08 => "Interrupt effects", 0x10 => "Direct damage (cancels)"],
         'auraRemovedBy' => "Aura removed by",
