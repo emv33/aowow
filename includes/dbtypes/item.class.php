@@ -25,6 +25,8 @@ class ItemList extends DBTypeList
     private  array $relEnchant     = [];
     private ?array $enhanceR       = null;
 
+    private static ?int $feralWeaponMask = null;            // static, so if any Item needs this it is loaded for all items everywhere at once
+
     protected string $queryBase  = 'SELECT i.*, i.`block` AS "tplBlock", i.`armor` AS tplArmor, i.`dmgMin1` AS "tplDmgMin1", i.`dmgMax1` AS "tplDmgMax1", i.`id` AS ARRAY_KEY, i.`id` AS "id" FROM ::items i';
     protected array  $queryOpts  = array(                   // 3 => Type::ITEM
                         'i'   => [['is', 'src', 'ic'], 'o' => 'i.`quality` DESC, i.`itemLevel` DESC'],
@@ -1615,9 +1617,13 @@ class ItemList extends DBTypeList
         if ($dps <= 54.8)
             return 0.0;
 
-        // cannot be used by druids
-        if (!DB::Aowow()->selectCell('SELECT (`weaponTypeMask` | %i) & %i FROM ::classes WHERE `id` = %i', 1 << ITEM_SUBCLASS_MISC_WEAPON, 1 << $this->curTpl['subClass'], ChrClass::DRUID->value))
-            return 0.0;
+        // test druid usability
+        if ($this->curTpl['subClass'] == ITEM_SUBCLASS_MISC_WEAPON)
+            return $dps * 14;
+
+        if (static::$feralWeaponMask ??= DB::Aowow()->selectCell('SELECT `weaponTypeMask` FROM ::classes WHERE `id` = %i', ChrClass::DRUID->value))
+            if ((1 << $this->curTpl['subClass']) & static::$feralWeaponMask)
+                return $dps * 14;
 
         return round(($dps - 54.8) * 14);
     }
@@ -2520,7 +2526,8 @@ class ItemListFilter extends Filter
         if (!$this->checkInput(parent::V_RANGE, [SPELL_SCHOOL_NORMAL, SPELL_SCHOOL_ARCANE], $crs))
             return null;
 
-        // dmgType defaults to 0 (physical): only a damage range that is actually set has a type
+        // aowow - custom: dmgType defaults to 0 (physical), only a damage range that is actually set has a type
+        // (upstream: weapons and ammunition with either dmgType, which still matches every weapon's unset 2nd range as physical)
         return [DB::OR,
             [DB::AND, ['dmgType1', $crs], ['dmgMax1', 0, '>']],
             [DB::AND, ['dmgType2', $crs], ['dmgMax2', 0, '>']]

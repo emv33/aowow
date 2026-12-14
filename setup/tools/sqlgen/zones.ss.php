@@ -75,8 +75,8 @@ CLISetup::registerSetup("sql", new class extends SetupScript
         foreach ($baseData as $bd)
             DB::Aowow()->qry('INSERT INTO ::zones VALUES %l', $bd);
 
-        // aowow - custom: a subzone without a level range of its own lies in that of its zone
-        DB::Aowow()->qry('UPDATE ::zones c JOIN ::zones p ON p.`id` = c.`parentArea` SET c.`levelMin` = p.`levelMin`, c.`levelMax` = p.`levelMax` WHERE c.`levelMin` = 0 AND c.`levelMax` = 0');
+        // make subzones inherit its level range + faction from its parent
+        DB::Aowow()->qry('UPDATE ::zones c JOIN ::zones p ON p.`id` = c.`parentArea` SET c.`levelMin` = p.`levelMin`, c.`levelMax` = p.`levelMax`, c.`faction` = p.`faction` WHERE c.`levelMin` = 0 AND c.`levelMax` = 0');
 
         // aowow - custom start: a pseudo zone per continent, under the id its map file and the mapper already use, holding
         // whatever lies on the continent outside every zone (see WorldPosition::toZonePos())

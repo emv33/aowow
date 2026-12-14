@@ -2817,6 +2817,8 @@ $lang = array(
         '_seeMore'      => "[See more]",
         '_rankRange'    => "Ранг:&nbsp;%d&nbsp;-&nbsp;%d",
         '_showXmore'    => "Показать на %d больше",
+        '_auraProc'     => "Вероятность срабатывания ауры",
+        '_maxTargets'   => "Максимальное количество целей", // %d - По-умолчанию
         'chanceToBlock' => "Вероятность блокирования: %.2f%%",
         'chanceToCrit'  => "Критический удар: %.2f%%",
         'chanceToDodge' => "Вероятность уклонения: %.2f%%",
@@ -3019,16 +3021,18 @@ $lang = array(
         'summonSlot'    => ["Питомец", "Тотем огня", "Тотем земли", "Тотем воды", "Тотем воздуха", "Спутник", "Задание"],
         'unkEffect'     => 'Unknown Effect (%1$d)',
         'attackTypes'   => ["Правая рука", "Левая рука", "Дальний бой"], // aowow - custom: SpellInfo::GetAttackType()
-        // AuraStateType, as checked by SPELL_AURA_MOD_DAMAGE_DONE_VERSUS_AURASTATE; labels are English in all locales
         'auraStates'    => array(
-             1 => "Dodged, parried or blocked",   2 => "Health below 20%",   3 => "Berserking",
-             4 => "Frozen",   5 => "Judgement",   6 => "Unknown 6",
-             7 => "Hunter parry",   8 => "Unknown 8",   9 => "Unknown 9",
-            10 => "Victory Rush",  11 => "Unknown 11 (Maelstrom Ready!)",  12 => "Faerie Fire",
-            13 => "Health below 35%",  14 => "Immolate (Conflagrate)",  15 => "Rejuvenation / Regrowth (Swiftmend)",
-            16 => "Deadly Poison",  17 => "Enraged",  18 => "Bleeding",
-            19 => "Unknown 19",  20 => "Unknown 20 (Suicide)",  21 => "Unknown 21",
-            22 => "Unknown 22 (Divine Surge, Evasive Charges)",  23 => "Health above 75%"
+             1 => "Уклонение, парирование или блок",                                             2 => "Здоровье ниже 20%",
+             3 => "Берсерк",                                                                     4 => "Замороженный",
+             5 => "Правосудие",                                                                  7 => "Парировано",
+             8 => "UNK-8",                                                                      10 => "Победный раж",
+            11 => "UNK-11",                                                                     12 => "Волшебный огонь",
+            13 => "Здоровье ниже 35%",                                                          14 => "Жертвенный огонь (Поджигание)",
+            15 => "Омоложение / Восстановление (Быстрое восстановление)",                       16 => "Смертельный яд",
+            17 => "Исступление",                                                                18 => "Кровоточащий",
+            19 => "Механика босса A",                                                           20 => "UNK-20",
+            22 => "Механика босса B",                                                           23 => "Здоровье выше 75%",
+             6 => "UNK-6",   9 => "UNK-9",  21 => "UNK-21"  // aowow - custom: unused states, named like the others (upstream: not listed)
         ),
         'destructibleState' => ["Цело", "Повреждено", "Разрушено", "Восстанавливается"], // GameObjectDestructibleState
         // aowow - custom: who/what an effect affects (effectNImplicitTargetA/B); labels are English in all locales
