@@ -390,7 +390,7 @@ class AttributeIndex
                     $tabs['powEnchantments'] = [Type::ENCHANTMENT, [$gt0('is.'.$col)], self::statFilter('enchantments', self::ENCH_FILTER_WEAPON_DMG), [$col => $amount]];
                 }
 
-                $tabs['meleeNpcs'] = [Type::NPC, [['dmgSchool', $id]], '?npcs&filter=cr='.self::NPC_FILTER_MELEE_SCHOOL.';crs='.$id.';crv=0', null];
+                $tabs['meleeNpcs'] = [Type::NPC, [['dmgSchool', $id]], '?npcs&filter=cr='.self::NPC_FILTER_MELEE_SCHOOL.';crs='.$id.';crv=0', ['meleedmg' => [Lang::attribute('damage'), fn($l) => array_map(fn($x) => (int)round($x), $l->getBaseStats('melee'))]]];
 
                 $col = Stat::getJsonString($res);
                 $fi  = Stat::getFilterCriteriumId($res);
