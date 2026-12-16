@@ -337,41 +337,45 @@ class AttributeIndex
     /**
      * the lists a page shows for one id, in tab order
      *
-     * @return array key => [Type::*, DBTypeList conditions, search url or null]
+     * @return array key => [Type::*, DBTypeList conditions, search url or null, [row field => column name] holding the amount, or null]
      */
     public static function tabs(string $page, int $id) : array
     {
-        $gt0 = fn(string $col) => [$col, 0, '>'];
+        $gt0    = fn(string $col) => [$col, 0, '>'];
+        $amount = [Lang::attribute('amount')];
 
         switch ($page)
         {
             case self::PAGE_SCHOOL:
                 $res  = self::resistStat($id);
                 $tabs = array(
-                    'ofSchool' => [Type::SPELL,       [['schoolMask', 1 << $id, '&']],                                          '?spells&filter=sc='.$id],
-                    'auras'    => [Type::SPELL,       [self::spellConditions(self::FILTER_SCHOOL, $id)],                         '?spells&filter=cr='.self::FILTER_SCHOOL.';crs='.$id.';crv=0'],
-                    'weapons'  => [Type::ITEM,        [[DB::OR, [DB::AND, ['dmgType1', $id], $gt0('dmgMax1')], [DB::AND, ['dmgType2', $id], $gt0('dmgMax2')]]], '?items&filter=cr='.self::ITEM_FILTER_DMG_TYPE.';crs='.$id.';crv=0']
+                    'ofSchool' => [Type::SPELL,       [['schoolMask', 1 << $id, '&']],                                          '?spells&filter=sc='.$id, null],
+                    'auras'    => [Type::SPELL,       [self::spellConditions(self::FILTER_SCHOOL, $id)],                         '?spells&filter=cr='.self::FILTER_SCHOOL.';crs='.$id.';crv=0', null],
+                    'weapons'  => [Type::ITEM,        [[DB::OR, [DB::AND, ['dmgType1', $id], $gt0('dmgMax1')], [DB::AND, ['dmgType2', $id], $gt0('dmgMax2')]]], '?items&filter=cr='.self::ITEM_FILTER_DMG_TYPE.';crs='.$id.';crv=0', null]
                 );
 
                 if ($pow = self::powerStat($id))
                 {
                     $col = Stat::getJsonString($pow);
                     $fi  = Stat::getFilterCriteriumId($pow);
-                    $tabs['powItems']        = [Type::ITEM,        [$gt0('is.'.$col)], self::statFilter('items', $fi)];
-                    $tabs['powEnchantments'] = [Type::ENCHANTMENT, [$gt0('is.'.$col)], self::statFilter('enchantments', $fi)];
+                    $tabs['powItems']        = [Type::ITEM,        [$gt0('is.'.$col)], self::statFilter('items', $fi),        [$col => $amount]];
+                    $tabs['powEnchantments'] = [Type::ENCHANTMENT, [$gt0('is.'.$col)], self::statFilter('enchantments', $fi), [$col => $amount]];
                 }
                 else                                        // physical: +weapon damage, only the enchantment filter searches it
-                    $tabs['powEnchantments'] = [Type::ENCHANTMENT, [$gt0('is.'.Stat::getJsonString(Stat::WEAPON_DAMAGE))], self::statFilter('enchantments', self::ENCH_FILTER_WEAPON_DMG)];
+                {
+                    $col = Stat::getJsonString(Stat::WEAPON_DAMAGE);
+                    $tabs['powEnchantments'] = [Type::ENCHANTMENT, [$gt0('is.'.$col)], self::statFilter('enchantments', self::ENCH_FILTER_WEAPON_DMG), [$col => $amount]];
+                }
 
-                $tabs['meleeNpcs'] = [Type::NPC, [['dmgSchool', $id]], '?npcs&filter=cr='.self::NPC_FILTER_MELEE_SCHOOL.';crs='.$id.';crv=0'];
+                $tabs['meleeNpcs'] = [Type::NPC, [['dmgSchool', $id]], '?npcs&filter=cr='.self::NPC_FILTER_MELEE_SCHOOL.';crs='.$id.';crv=0', null];
 
                 $col = Stat::getJsonString($res);
                 $fi  = Stat::getFilterCriteriumId($res);
-                $tabs['resItems']        = [Type::ITEM,        [$gt0('is.'.$col)], self::statFilter('items', $fi)];
-                $tabs['resEnchantments'] = [Type::ENCHANTMENT, [$gt0('is.'.$col)], self::statFilter('enchantments', $fi)];
+                $tabs['resItems']        = [Type::ITEM,        [$gt0('is.'.$col)], self::statFilter('items', $fi),        [$col => $amount]];
+                $tabs['resEnchantments'] = [Type::ENCHANTMENT, [$gt0('is.'.$col)], self::statFilter('enchantments', $fi), [$col => $amount]];
 
                 if ($fi = self::npcResistFilter($id))
-                    $tabs['resNpcs'] = [Type::NPC, [$gt0('resistance'.$id)], self::statFilter('npcs', $fi)];
+                    $tabs['resNpcs'] = [Type::NPC, [$gt0('resistance'.$id)], self::statFilter('npcs', $fi), ['resistance'.$id => $amount]];
 
                 return $tabs;
             case self::PAGE_STAT:
@@ -379,32 +383,39 @@ class AttributeIndex
                 $col = self::itemModColumn($mod);
                 $fi  = Stat::getFilterCriteriumId(self::statForItemMod($mod));
                 return array(
-                    'auras'        => [Type::SPELL,       [self::spellConditions(self::FILTER_STAT, $id)], '?spells&filter=cr='.self::FILTER_STAT.';crs='.$id.';crv=0'],
-                    'items'        => [Type::ITEM,        [$gt0('is.'.$col)],                              self::statFilter('items', $fi)],
-                    'enchantments' => [Type::ENCHANTMENT, [$gt0('is.'.$col)],                              self::statFilter('enchantments', $fi)]
+                    'auras'        => [Type::SPELL,       [self::spellConditions(self::FILTER_STAT, $id)], '?spells&filter=cr='.self::FILTER_STAT.';crs='.$id.';crv=0', null],
+                    'items'        => [Type::ITEM,        [$gt0('is.'.$col)],                              self::statFilter('items', $fi),        [$col => $amount]],
+                    'enchantments' => [Type::ENCHANTMENT, [$gt0('is.'.$col)],                              self::statFilter('enchantments', $fi), [$col => $amount]]
                 );
             case self::PAGE_RATING:
-                $tabs = ['auras' => [Type::SPELL, [self::spellConditions(self::FILTER_RATING, $id)], '?spells&filter=cr='.self::FILTER_RATING.';crs='.$id.';crv=0']];
+                $tabs = ['auras' => [Type::SPELL, [self::spellConditions(self::FILTER_RATING, $id)], '?spells&filter=cr='.self::FILTER_RATING.';crs='.$id.';crv=0', null]];
                 if (!($mods = self::itemModsForRating($id)))
                     return $tabs;
 
-                $cnd = [DB::OR];
-                $fi  = [];
+                $cnd  = [DB::OR];
+                $fi   = [];
+                $cols = [];
                 foreach ($mods as $mod)
                 {
-                    $cnd[] = $gt0('is.'.self::itemModColumn($mod));
+                    $col   = self::itemModColumn($mod);
+                    $cnd[] = $gt0('is.'.$col);
                     $fi[]  = Stat::getFilterCriteriumId(self::statForItemMod($mod));
+                    $cols[$col] ??= [Lang::attribute('itemMod', $mod)];
                 }
+
+                // a rating raised by one stat type alone needs no name for it
+                if (count($cols) == 1)
+                    $cols = [key($cols) => $amount];
 
                 // the search only reaches the ratings the client has a criterion for - the "taken" ones have none
                 $search = !in_array(null, $fi, true);
-                $tabs['items']        = [Type::ITEM,        [$cnd], $search ? self::statFilter('items', ...$fi) : null];
-                $tabs['enchantments'] = [Type::ENCHANTMENT, [$cnd], $search ? self::statFilter('enchantments', ...$fi) : null];
+                $tabs['items']        = [Type::ITEM,        [$cnd], $search ? self::statFilter('items', ...$fi) : null,        $cols];
+                $tabs['enchantments'] = [Type::ENCHANTMENT, [$cnd], $search ? self::statFilter('enchantments', ...$fi) : null, $cols];
                 return $tabs;
             case self::PAGE_ITEM_MOD:
                 return array(
-                    'items'        => [Type::ITEM,        [self::itemModItemConditions($id)],        null],
-                    'enchantments' => [Type::ENCHANTMENT, [self::itemModEnchantmentConditions($id)], null]
+                    'items'        => [Type::ITEM,        [self::itemModItemConditions($id)],        null, [self::itemModColumn($id) => $amount]],
+                    'enchantments' => [Type::ENCHANTMENT, [self::itemModEnchantmentConditions($id)], null, [self::itemModColumn($id) => $amount]]
                 );
         }
 
@@ -571,13 +582,13 @@ trait TrAttributeDetail
 
         $this->lvTabs = new Tabs(['parent' => "\$\$WH.ge('tabs-generic')"], 'tabsRelated', true);
 
-        foreach (AttributeIndex::tabs($this->pageName, $this->typeId) as $key => [$type, $conditions, $search])
-            $this->addAttributeListTab($key, $type, $conditions, $search);
+        foreach (AttributeIndex::tabs($this->pageName, $this->typeId) as $key => [$type, $conditions, $search, $amounts])
+            $this->addAttributeListTab($key, $type, $conditions, $search, $amounts);
 
         parent::generate();
     }
 
-    private function addAttributeListTab(string $key, int $type, array $conditions, ?string $search) : void
+    private function addAttributeListTab(string $key, int $type, array $conditions, ?string $search, ?array $amounts) : void
     {
         $list = match ($type)
         {
@@ -600,6 +611,27 @@ trait TrAttributeDetail
             'name' => Lang::exist('attribute', 'tabs', $this->pageName.'_'.$key) ?? Lang::attribute('tabs', $key),
             'note' => $note
         );
+
+        // the amount of the attribute each row carries, as a sortable column, largest first
+        if ($amounts)
+        {
+            foreach ($list->iterate() as $id => $__)
+                foreach ($amounts as $field => $_)
+                    if ($n = $list->getField($field))
+                        $opts['data'][$id][$field] = $n;
+
+            $colIds = [];
+            foreach ($amounts as $field => [$colName])
+            {
+                // the item template has an armor column of its own, hidden by default
+                if ($type == Type::ITEM && $field == 'armor')
+                    $opts['visibleCols'][] = $colIds[] = 'armor';
+                else
+                    $opts['extraCols'][] = '$Listview.funcBox.createSimpleCol('.Util::toJSON($colIds[] = 'amount-'.$field).', '.Util::toJSON($colName).", '10%', ".Util::toJSON($field).')';
+            }
+
+            $opts['sort'] = ['-'.$colIds[0], 'name'];
+        }
 
         $addIn = '';
         switch ($type)

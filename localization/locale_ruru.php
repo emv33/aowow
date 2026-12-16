@@ -1549,6 +1549,7 @@ $lang = array(
         'damageSchool'  => "Damage school",
         'strengthens'   => "Strengthens",
         'resists'       => "Resists",
+        'amount'        => "Amount",
         'tabs'          => array(
             'ofSchool'        => "Spells",
             'auras'           => "Auras",
