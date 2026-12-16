@@ -959,13 +959,13 @@ class CreatureListFilter extends Filter
         return $out;
     }
 
-    /** the same damage cbMeleeDamage() compares */
+    /** the same damage cbMeleeDamage() compares; CreatureList::__construct() already holds atkSpeed in seconds, 2 where unset */
     protected function valMeleeDamage(DBTypeList $list, array $ids, bool $isMax) : array
     {
         $out = [];
         foreach ($list->iterate() as $id => $__)
         {
-            $speed = $list->getField('atkSpeed') > 0 ? $list->getField('atkSpeed') / 1000 : 2;
+            $speed = $list->getField('atkSpeed');
             $dmg   = $isMax
                    ? $list->getField('dmgMax') * 1.5 + $list->getField('mleAtkPwrMax') / 14 * $list->getField('mleVariance')
                    : $list->getField('dmgMin') + $list->getField('mleAtkPwrMin') / 14 * $list->getField('mleVariance');
