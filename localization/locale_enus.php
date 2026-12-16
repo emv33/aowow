@@ -2780,6 +2780,7 @@ $lang = array(
         '_procHit'      => "Hit result: ",
         '_procNoEffect' => "Effect #%d does not proc",
         '_procCharges'  => "Charges: %d",
+        '_procPPM'      => "Procs per minute: %.4g",
         'procFlags'     => array(                           // SpellMgr.h ProcFlags
             0x0000001 => "being killed",                    0x0000002 => "killing a target",
             0x0000004 => "melee auto attack done",          0x0000008 => "melee auto attack taken",

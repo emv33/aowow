@@ -3030,6 +3030,13 @@ class SpellBaseResponse extends TemplateResponse implements ICache
             if ($e['DisableEffectsMask'] & (1 << ($i - 1)) && $this->subject->getField('effect'.$i.'Id'))
                 $list[] = $this->fmtStaffTip(Lang::spell('_procNoEffect', [$i]), 'DisableEffectsMask: '.Util::asHex($e['DisableEffectsMask']));
 
+        // Aura::CalcProcChance(): ProcsPerMinute replaces Chance on events with damage info, Chance applies to the rest; 100+ always procs
+        if ($e['ProcsPerMinute'] > 0)
+            $list[] = $this->fmtStaffTip(Lang::spell('_procPPM', [$e['ProcsPerMinute']]), 'ProcsPerMinute: '.$e['ProcsPerMinute']);
+
+        if ($e['Chance'] < 100 && ($e['Chance'] > 0 || $e['ProcsPerMinute'] <= 0))
+            $list[] = $this->fmtStaffTip(Lang::spell('procChance', [$e['Chance']]), 'Chance: '.$e['Chance']);
+
         if ($e['Charges'])
             $list[] = Lang::spell('_procCharges', [$e['Charges']]);
 
