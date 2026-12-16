@@ -335,9 +335,32 @@ class AttributeIndex
     }
 
     /**
+     * the [min, max] damage a weapon deals of one school: its main damage (tplDmg*1, scaled for heirlooms) and its bonus damage
+     * (dmg*2), each counted when its dmgType is the school
+     */
+    private static function weaponDamage(ItemList $list, int $school) : ?array
+    {
+        $min = $max = 0;
+        if ($list->getField('dmgType1') == $school)
+        {
+            $min += $list->getField('tplDmgMin1');
+            $max += $list->getField('tplDmgMax1');
+        }
+        if ($list->getField('dmgType2') == $school)
+        {
+            $min += $list->getField('dmgMin2');
+            $max += $list->getField('dmgMax2');
+        }
+
+        return $max > 0 ? [(int)$min, (int)$max] : null;
+    }
+
+    /**
      * the lists a page shows for one id, in tab order
      *
-     * @return array key => [Type::*, DBTypeList conditions, search url or null, [row field => column name] holding the amount, or null]
+     * @return array key => [Type::*, DBTypeList conditions, search url or null, amount columns or null]
+     *               amount columns: [row field => [column name, ?getter]]; without a getter the field is read off the list,
+     *               a getter returns the amount for the list's current row, a number or a [min, max] range
      */
     public static function tabs(string $page, int $id) : array
     {
@@ -351,7 +374,7 @@ class AttributeIndex
                 $tabs = array(
                     'ofSchool' => [Type::SPELL,       [['schoolMask', 1 << $id, '&']],                                          '?spells&filter=sc='.$id, null],
                     'auras'    => [Type::SPELL,       [self::spellConditions(self::FILTER_SCHOOL, $id)],                         '?spells&filter=cr='.self::FILTER_SCHOOL.';crs='.$id.';crv=0', null],
-                    'weapons'  => [Type::ITEM,        [[DB::OR, [DB::AND, ['dmgType1', $id], $gt0('dmgMax1')], [DB::AND, ['dmgType2', $id], $gt0('dmgMax2')]]], '?items&filter=cr='.self::ITEM_FILTER_DMG_TYPE.';crs='.$id.';crv=0', null]
+                    'weapons'  => [Type::ITEM,        [[DB::OR, [DB::AND, ['dmgType1', $id], $gt0('dmgMax1')], [DB::AND, ['dmgType2', $id], $gt0('dmgMax2')]]], '?items&filter=cr='.self::ITEM_FILTER_DMG_TYPE.';crs='.$id.';crv=0', ['schooldmg' => [Lang::attribute('damage'), fn($l) => self::weaponDamage($l, $id)]]]
                 );
 
                 if ($pow = self::powerStat($id))
@@ -615,19 +638,37 @@ trait TrAttributeDetail
         // the amount of the attribute each row carries, as a sortable column, largest first
         if ($amounts)
         {
+            // a range sorts by its average and shows as "min - max" from <field>Range
+            $ranges = [];
             foreach ($list->iterate() as $id => $__)
-                foreach ($amounts as $field => $_)
-                    if ($n = $list->getField($field))
+            {
+                foreach ($amounts as $field => $spec)
+                {
+                    $n = isset($spec[1]) ? $spec[1]($list) : $list->getField($field);
+                    if (is_array($n))
+                    {
+                        $ranges[$field] = true;
+                        $opts['data'][$id][$field.'Range'] = $n[0] == $n[1] ? (string)$n[0] : $n[0].' - '.$n[1];
+                        $n = ($n[0] + $n[1]) / 2;
+                    }
+
+                    if ($n)
                         $opts['data'][$id][$field] = $n;
+                }
+            }
 
             $colIds = [];
             foreach ($amounts as $field => [$colName])
             {
+                $colId = 'amount-'.$field;
+
                 // the item template has an armor column of its own, hidden by default
                 if ($type == Type::ITEM && $field == 'armor')
                     $opts['visibleCols'][] = $colIds[] = 'armor';
+                else if (isset($ranges[$field]))
+                    $opts['extraCols'][] = '${id: '.Util::toJSON($colIds[] = $colId).', name: '.Util::toJSON($colName).", width: '10%', value: ".Util::toJSON($field).', compute: function(row) { return row['.Util::toJSON($field.'Range').'] || \'\'; }}';
                 else
-                    $opts['extraCols'][] = '$Listview.funcBox.createSimpleCol('.Util::toJSON($colIds[] = 'amount-'.$field).', '.Util::toJSON($colName).", '10%', ".Util::toJSON($field).')';
+                    $opts['extraCols'][] = '$Listview.funcBox.createSimpleCol('.Util::toJSON($colIds[] = $colId).', '.Util::toJSON($colName).", '10%', ".Util::toJSON($field).')';
             }
 
             $opts['sort'] = ['-'.$colIds[0], 'name'];
