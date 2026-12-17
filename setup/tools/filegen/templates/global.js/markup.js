@@ -1528,7 +1528,8 @@ var Markup = {
                 zone:    { req: false, valid: /^-?[0-9]+[a-z]?$/i },
                 floor:   { req: false, valid: /^[0-9]+$/ },
                 pins:    { req: false, valid: /^[0-9]+$/ },
-                url:     { req: false, valid: /^[^\s"'<>]+$/ }  // aowow - custom: the image [lightbox=screenshot] shows
+                url:     { req: false, valid: /^[^\s"'<>]+$/ }, // aowow - custom: the image [lightbox=screenshot] shows
+                aspect:  { req: false, valid: /^[1-9][0-9]*:[1-9][0-9]*$/ }  // aowow - custom: and the width:height it is stretched to
             },
             validate: function(attr)
             {
@@ -1572,12 +1573,20 @@ var Markup = {
 
                         onclick = 'if (!g_isLeftClick(event)) return; ScreenshotViewer.show({screenshots: \'' + Markup.uid + '\', pos: ' + g_screenshots[Markup.uid].length + '}); return false;';
 
-                        g_screenshots[Markup.uid].push({
+                        var shot = {
                             url:      attr.url,
                             caption:  Markup._safeHtml(attr._textContents || ''),
                             resize:   true,                 // scaled down to the viewer like an uploaded screenshot
                             noMarkup: true
-                        });
+                        };
+
+                        if (attr.aspect)
+                        {
+                            var ratio = attr.aspect.split(':');
+                            shot.aspect = ratio[0] / ratio[1];
+                        }
+
+                        g_screenshots[Markup.uid].push(shot);
                         break;
                     // aowow - custom end
                 }

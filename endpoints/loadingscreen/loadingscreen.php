@@ -67,7 +67,7 @@ class LoadingscreenBaseResponse extends TemplateResponse implements ICache
 
         // the image itself, opening full size in the screenshot viewer; the client stretches every screen to 4:3
         if ($url = LoadingScreen::imageUrl($ls))
-            $text = '[lightbox=screenshot url='.$url.'][img src='.$url.' width=512 height=384][/lightbox]';
+            $text = '[lightbox=screenshot url='.$url.' aspect=4:3][img src='.$url.' width=512 height=384][/lightbox]';
         else
             $text = '[i]'.Lang::loadingScreen('noImage').'[/i]';
 

@@ -1471,13 +1471,13 @@ class ZoneBaseResponse extends TemplateResponse implements ICache
         return ($loc ? ($r['content_loc'.$loc] ?? null) : null) ?: ($r['content_default'] ?? 'City');
     }
 
-    /** Map.dbc LoadingScreenID: a link opening the image, and one to the screen's page listing every zone that shows it */
+    /** Map.dbc LoadingScreenID: a link to the screen's page, with the image and every zone that shows it */
     private static function getLoadingScreen(int $mapId) : ?string
     {
         if (!($ls = LoadingScreen::forMap($mapId)))
             return null;
 
-        return LoadingScreen::popupLink($ls).' ([url=?loadingscreen='.$ls['id'].']'.Lang::loadingScreen('allZones').'[/url])';
+        return '[url=?loadingscreen='.$ls['id'].']'.str_replace('[', '\\[', LoadingScreen::name($ls)).'[/url]';
     }
 
     /**

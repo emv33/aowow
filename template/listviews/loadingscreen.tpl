@@ -24,7 +24,7 @@ Listview.templates.loadingscreen = {
                         if (!g_isLeftClick(e))
                             return;
 
-                        g_screenshots['loadingscreen' + ls.id] = [{ url: ls.image, caption: ls.name, resize: true, noMarkup: true }];
+                        g_screenshots['loadingscreen' + ls.id] = [{ url: ls.image, caption: ls.name, resize: true, aspect: 4 / 3, noMarkup: true }];   // the client stretches it to 4:3
                         ScreenshotViewer.show({ screenshots: 'loadingscreen' + ls.id, pos: 0 });
                         return false;
                     };

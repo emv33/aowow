@@ -90,17 +90,6 @@ class LoadingScreen
         return $screen['name'] ?: (substr(strrchr('\\'.$screen['fileName'], '\\'), 1) ?: 'Loading screen #'.$screen['id']);
     }
 
-    /** markup: the name as a link opening the image in the screenshot viewer, or as plain text without an image */
-    public static function popupLink(array $screen) : string
-    {
-        $name = str_replace('[', '\\[', self::name($screen));
-
-        if ($url = self::imageUrl($screen))
-            return '[lightbox=screenshot url='.$url.']'.$name.'[/lightbox]';
-
-        return $name;
-    }
-
     private static function hasMapTable() : bool
     {
         static $has = null;

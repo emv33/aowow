@@ -555,6 +555,9 @@ var ScreenshotViewer = new function()
                 clearTimeout(timer);
                 screen.width = this.width;
                 screen.height = this.height;
+                // aowow - custom: an image meant to be shown stretched to a fixed width:height, whatever the file's own size
+                if (screen.aspect > 0)
+                    screen.height = Math.round(screen.width / screen.aspect);
                 loadingImage = null;
                 restoreLightbox();
                 render();
