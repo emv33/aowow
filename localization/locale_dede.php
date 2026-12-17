@@ -2483,6 +2483,7 @@ $lang = array(
         'versionStd'    => "Standard",
         'versionWide'   => "Widescreen",
         'noneDefined'   => "None defined",
+        'unreferenced'  => "Not used by any map",
         'noneText'      => "Map.dbc gives the maps below no loading screen (LoadingScreenID 0). Which image the client shows for them is decided inside the client, not by its data files."
     ),
     'quest' => array(

@@ -34,16 +34,11 @@ return {
             align: 'left',
             value: 'name',
             compute: function(ls, td) {
-                // an image no LoadingScreens.dbc row names (negative id) has no page of its own
-                if (ls.id < 0)
-                    $WH.ae(td, $WH.ct(ls.name));
-                else {
-                    var a = $WH.ce('a');
-                    a.style.fontFamily = 'Verdana, sans-serif';
-                    a.href = this.getItemLink(ls);
-                    $WH.ae(a, $WH.ct(ls.name));
-                    $WH.ae(td, a);
-                }
+                var a = $WH.ce('a');
+                a.style.fontFamily = 'Verdana, sans-serif';
+                a.href = this.getItemLink(ls);
+                $WH.ae(a, $WH.ct(ls.name));
+                $WH.ae(td, a);
 
                 // the image opens in the screenshot viewer, without leaving the listing
                 if (ls.image) {
@@ -121,16 +116,9 @@ return {
         }
     ],
 
+    // an image no LoadingScreens.dbc row names (negative id) is addressed by its file name
     getItemLink: function(ls) {
-        return '?loadingscreen=' + ls.id;
-    },
-
-    isItemClickable: function(ls) {
-        return ls.id >= 0;
-    },
-
-    itemClick: function(ls) {
-        location.href = this.getItemLink(ls);
+        return '?loadingscreen=' + (ls.id < 0 ? ls.file : ls.id);
     }
 }
 })();

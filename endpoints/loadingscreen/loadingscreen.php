@@ -25,7 +25,8 @@ class LoadingscreenBaseResponse extends TemplateResponse implements ICache
     public int $type   = -24;   // no Type:: entry - no DBTypeList backs this client table
     public int $typeId = 0;
 
-    private bool $valid = false;                            // 0 is the entry for the maps without a loading screen, not an empty param
+    private bool    $valid = false;                         // 0 is the entry for the maps without a loading screen, not an empty param
+    private ?string $file  = null;                          // an image no LoadingScreens.dbc row names, addressed by its file name
 
     public function __construct(string $id)
     {
@@ -33,12 +34,27 @@ class LoadingscreenBaseResponse extends TemplateResponse implements ICache
 
         $this->typeId = intVal($id);
         $this->valid  = $id !== '' && ctype_digit($id);
+
+        if (!$this->valid && preg_match('/^[a-z0-9_\-]+$/i', $id))
+            $this->file = Util::lower($id);
+    }
+
+    // the typeId of a file name page is 0 like the one of the maps without a screen: the file tells them apart
+    public function getCacheKeyComponents() : array
+    {
+        return array($this->type, $this->typeId, User::$groups, $this->file ?? '');
     }
 
     protected function generate() : void
     {
-        $ls = $this->typeId ? LoadingScreen::get($this->typeId) : LoadingScreen::none();
-        if (!$this->valid || !$ls)
+        if ($this->file !== null)
+            $ls = LoadingScreen::getUnreferenced()[$this->file] ?? null;
+        else if ($this->valid)
+            $ls = $this->typeId ? LoadingScreen::get($this->typeId) : LoadingScreen::none();
+        else
+            $ls = null;
+
+        if (!$ls)
             $this->generateNotFound(Lang::loadingScreen('singular'), Lang::loadingScreen('notFound'));
 
         $this->h1 = LoadingScreen::name($ls);
@@ -52,9 +68,11 @@ class LoadingscreenBaseResponse extends TemplateResponse implements ICache
         /* Infobox */
         /***********/
 
-        $maps = LoadingScreen::getMaps($this->typeId)[$this->typeId] ?? [];
+        $maps = $this->file === null ? LoadingScreen::getMaps($this->typeId)[$this->typeId] ?? [] : [];
 
         $infobox = [];
+        if ($this->file !== null)
+            $infobox[] = Lang::loadingScreen('unreferenced');
         if ($maps)
             $infobox[] = Lang::loadingScreen('maps').Lang::main('colon').Lang::concat(array_map(fn($x) => str_replace('[', '\\[', $x), $maps), Lang::CONCAT_NONE, fn($x) => "\n".$x);
         if ($ls['hasWideScreen'])
@@ -85,7 +103,7 @@ class LoadingscreenBaseResponse extends TemplateResponse implements ICache
             $text .= '[h3]'.$caption.'[/h3][lightbox=screenshot url='.$url.' aspect='.$w.':'.$h.'][img src='.$url.' width=512 height='.round(512 * $h / $w).'][/lightbox]';
         }
 
-        if (!$this->typeId)
+        if (!$this->typeId && $this->file === null)
             $text = Lang::loadingScreen('noneText');
         else if (!$text)
             $text = '[i]'.Lang::loadingScreen('noImage').'[/i]';

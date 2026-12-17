@@ -68,13 +68,14 @@ class LoadingscreensBaseResponse extends TemplateResponse implements ICache
             $data[] = $row;
         }
 
-        // images the client ships that no row names: no map shows them, so they have no page of their own
+        // images the client ships that no row names: no map shows them; their pages go by file name
         $i = 0;
         foreach (LoadingScreen::getUnreferenced() as $ls)
         {
             $row = array(
                 'id'    => --$i,                            // listview rows need an id; a negative one marks the unreferenced
                 'name'  => LoadingScreen::name($ls),
+                'file'  => $ls['fileName'],                 // its page is addressed by it
                 'maps'  => [],
                 'zones' => 0
             );
