@@ -204,6 +204,11 @@ class Profiler
         if (!DB::isConnectable(DB_AUTH) || self::$realms)
             return self::$realms;
 
+        // a configured auth connection may still hold no TrinityCore auth tables (or not yet) - then there are no realms to read
+        static $hasRealmlist = null;
+        if (!($hasRealmlist ??= (bool)DB::Auth()?->selectCell('SHOW TABLES LIKE %s', 'realmlist')))
+            return [];
+
         $realms = DB::Auth()->selectAssoc(
            'SELECT `id` AS ARRAY_KEY,
                    `name`,
