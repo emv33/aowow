@@ -2794,6 +2794,7 @@ var LANG = {
     stock:                  "贮存量",
     statistic:              "数据",
     subject:                "对象",
+    sender:                 "发件人",                                // aowow - custom
     submit:                 "提交",
     talents:                "天赋",
     territory:              "领域",

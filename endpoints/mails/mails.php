@@ -75,6 +75,17 @@ class MailsBaseResponse extends TemplateResponse implements ICache
         }
         // aowow - custom end
 
+        // aowow - custom start: the npcs sending each mail
+        foreach (MailList::getSenders() as $mailId => $npcIds)
+        {
+            if (!isset($data[$mailId]))
+                continue;
+
+            $data[$mailId]['senders'] = array_values($npcIds);
+            $this->extendGlobalIds(Type::NPC, ...$npcIds);
+        }
+        // aowow - custom end
+
         $this->lvTabs = new Tabs(['parent' => "\$\$WH.ge('tabs-generic')"]);
 
         $this->lvTabs->addListviewTab(new Listview(['data' => $data, 'extraCols' => $extraCols ?: null], MailList::$brickFile, 'mail'));

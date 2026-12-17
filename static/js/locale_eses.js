@@ -2746,6 +2746,7 @@ var LANG = {
     stock:                  "Cantidad",
     statistic:              "Estadística",
     subject:                "Sujeto",
+    sender:                 "Remitente",                                // aowow - custom
     submit:                 "Enviar",
     talents:                "Talentos",
     territory:              "Territorio",

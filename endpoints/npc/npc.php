@@ -1079,6 +1079,24 @@ class NpcBaseResponse extends TemplateResponse implements ICache
                 ), QuestList::$brickFile));
         }
 
+        // aowow - custom start: tab: mails sent by this creature
+        $sentMails = array_keys(array_filter(MailList::getSenders(), fn($npcIds) => isset($npcIds[$this->typeId])));
+        if ($sentMails)
+        {
+            $mails = new MailList(array(['id', $sentMails]));
+            if (!$mails->error)
+            {
+                $this->extendGlobalData($mails->getJSGlobals());
+                $this->lvTabs->addListviewTab(new Listview(array(
+                    'data'       => $mails->getListviewData(),
+                    'name'       => Util::ucFirst(Lang::game('mails')),
+                    'id'         => 'mails',
+                    'hiddenCols' => ['sender']
+                ), MailList::$brickFile, 'mail'));
+            }
+        }
+        // aowow - custom end
+
         // tab: objective of quest
         $conditions = array(
             DB::OR,

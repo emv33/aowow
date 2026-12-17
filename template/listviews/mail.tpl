@@ -57,6 +57,41 @@ Listview.templates.mail = {
                 return mail.body;
             }
         },
+        // aowow - custom start: the npcs sending the mail
+        {
+            id: 'sender',
+            name: LANG.sender,
+            type: 'text',
+            width: '15%',
+            compute: function(mail, td) {
+                var nameCol = 'name_' + Locale.getName(),
+                    first   = true;
+
+                (mail.senders || []).forEach(function(id) {
+                    if (!g_npcs || !g_npcs[id])
+                        return;
+
+                    if (!first)
+                        $WH.ae(td, $WH.ct(LANG.comma));
+
+                    first = false;
+
+                    var a = $WH.ce('a');
+                    a.href = '?npc=' + id;
+                    $WH.ae(a, $WH.ct(g_npcs[id][nameCol]));
+                    $WH.ae(td, a);
+                });
+            },
+            getVisibleText: function(mail) {
+                var nameCol = 'name_' + Locale.getName();
+
+                return (mail.senders || []).filter(function(id) { return g_npcs && g_npcs[id]; }).map(function(id) { return g_npcs[id][nameCol]; }).join(' ');
+            },
+            sortFunc: function(a, b, col) {
+                return $WH.strcmp(this.getVisibleText(a), this.getVisibleText(b));
+            }
+        },
+        // aowow - custom end
         {
             id: 'attachments',
             name: 'Attachments',
