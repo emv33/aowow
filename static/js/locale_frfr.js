@@ -5582,7 +5582,8 @@ var LANG = {
     loadingscreen_view:   "view",                    // aowow - custom start: ?loadingscreens
     loadingscreen_maps:   "Shown on",
     loadingscreen_wide:   "Widescreen",
-    loadingscreen_unref:  "not used by any map",       // aowow - custom end
+    loadingscreen_unref:  "not used by any map",
+    loadingscreen_nmaps:  "$1 maps",                   // aowow - custom end
     fitaxipath: {
         route:        "Route",
         zones:        "Zones",

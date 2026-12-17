@@ -69,13 +69,24 @@ return {
                 if (!ls.maps.length)
                     return -1;
 
+                // past a few, only their number - every name in its tooltip
+                if (ls.maps.length > 5) {
+                    var s = $WH.ce('span');
+                    s.className = 'tip';
+                    $WH.ae(s, $WH.ct($WH.sprintf(LANG.loadingscreen_nmaps, ls.maps.length)));
+                    $WH.Tooltip.simple(s, ls.maps.map(function(m) { return $WH.htmlentities(m); }).join('<br />'), null, true);
+                    $WH.ae(td, s);
+                    return;
+                }
+
                 $WH.ae(td, $WH.ct(ls.maps.join(', ')));
             },
             getVisibleText: function(ls) {
                 return ls.maps.join(' ');
             },
             sortFunc: function(a, b, col) {
-                return $WH.strcmp(a.maps.join(', '), b.maps.join(', '));
+                // by how many maps first, so the counted rows sort together
+                return $WH.strcmp(a.maps.length > 5 ? a.maps.length : 0, b.maps.length > 5 ? b.maps.length : 0) || $WH.strcmp(a.maps.join(', '), b.maps.join(', '));
             }
         },
         {
