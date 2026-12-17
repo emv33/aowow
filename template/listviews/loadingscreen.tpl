@@ -34,11 +34,16 @@ return {
             align: 'left',
             value: 'name',
             compute: function(ls, td) {
-                var a = $WH.ce('a');
-                a.style.fontFamily = 'Verdana, sans-serif';
-                a.href = this.getItemLink(ls);
-                $WH.ae(a, $WH.ct(ls.name));
-                $WH.ae(td, a);
+                // an image no LoadingScreens.dbc row names (negative id) has no page of its own
+                if (ls.id < 0)
+                    $WH.ae(td, $WH.ct(ls.name));
+                else {
+                    var a = $WH.ce('a');
+                    a.style.fontFamily = 'Verdana, sans-serif';
+                    a.href = this.getItemLink(ls);
+                    $WH.ae(a, $WH.ct(ls.name));
+                    $WH.ae(td, a);
+                }
 
                 // the image opens in the screenshot viewer, without leaving the listing
                 if (ls.image) {
@@ -58,6 +63,14 @@ return {
             align: 'left',
             width: '40%',
             compute: function(ls, td) {
+                if (ls.id < 0) {
+                    var s = $WH.ce('span');
+                    s.className = 'q0';
+                    $WH.ae(s, $WH.ct(LANG.loadingscreen_unref));
+                    $WH.ae(td, s);
+                    return;
+                }
+
                 if (!ls.maps.length)
                     return -1;
 
@@ -87,7 +100,7 @@ return {
             name: LANG.loadingscreen_wide,
             width: '10%',
             compute: function(ls, td) {
-                if (!ls.wide)
+                if (!ls.wide && !ls.imageWide)
                     return '';
 
                 $WH.ae(td, $WH.ct(LANG.yes));
@@ -100,16 +113,24 @@ return {
                 }
             },
             getVisibleText: function(ls) {
-                return ls.wide ? LANG.yes : '';
+                return ls.wide || ls.imageWide ? LANG.yes : '';
             },
             sortFunc: function(a, b, col) {
-                return $WH.strcmp(a.wide || 0, b.wide || 0);
+                return $WH.strcmp(a.wide || a.imageWide ? 1 : 0, b.wide || b.imageWide ? 1 : 0);
             }
         }
     ],
 
     getItemLink: function(ls) {
         return '?loadingscreen=' + ls.id;
+    },
+
+    isItemClickable: function(ls) {
+        return ls.id >= 0;
+    },
+
+    itemClick: function(ls) {
+        location.href = this.getItemLink(ls);
     }
 }
 })();

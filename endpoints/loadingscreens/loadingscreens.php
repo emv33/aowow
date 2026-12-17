@@ -42,7 +42,11 @@ class LoadingscreensBaseResponse extends TemplateResponse implements ICache
         $counts = LoadingScreen::zoneCounts();
 
         $data = [];
-        foreach (LoadingScreen::getAll() as $id => $ls)
+        $all  = LoadingScreen::getAll();
+        if (!empty($maps[0]))                               // the maps without one, first
+            $all = [0 => LoadingScreen::none()] + $all;
+
+        foreach ($all as $id => $ls)
         {
             $row = array(
                 'id'    => (int)$id,
@@ -55,6 +59,26 @@ class LoadingscreensBaseResponse extends TemplateResponse implements ICache
                 $row['wide'] = 1;
 
             // each with the width:height the viewer stretches it to
+            if ($url = LoadingScreen::imageUrl($ls))
+                $row['image'] = [$url, ...LoadingScreen::ASPECT];
+
+            if ($url = LoadingScreen::imageUrl($ls, true))
+                $row['imageWide'] = [$url, ...LoadingScreen::ASPECT_WIDE];
+
+            $data[] = $row;
+        }
+
+        // images the client ships that no row names: no map shows them, so they have no page of their own
+        $i = 0;
+        foreach (LoadingScreen::getUnreferenced() as $ls)
+        {
+            $row = array(
+                'id'    => --$i,                            // listview rows need an id; a negative one marks the unreferenced
+                'name'  => LoadingScreen::name($ls),
+                'maps'  => [],
+                'zones' => 0
+            );
+
             if ($url = LoadingScreen::imageUrl($ls))
                 $row['image'] = [$url, ...LoadingScreen::ASPECT];
 

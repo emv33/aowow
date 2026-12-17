@@ -25,16 +25,20 @@ class LoadingscreenBaseResponse extends TemplateResponse implements ICache
     public int $type   = -24;   // no Type:: entry - no DBTypeList backs this client table
     public int $typeId = 0;
 
+    private bool $valid = false;                            // 0 is the entry for the maps without a loading screen, not an empty param
+
     public function __construct(string $id)
     {
         parent::__construct($id);
 
         $this->typeId = intVal($id);
+        $this->valid  = $id !== '' && ctype_digit($id);
     }
 
     protected function generate() : void
     {
-        if (!$this->typeId || !($ls = LoadingScreen::get($this->typeId)))
+        $ls = $this->typeId ? LoadingScreen::get($this->typeId) : LoadingScreen::none();
+        if (!$this->valid || !$ls)
             $this->generateNotFound(Lang::loadingScreen('singular'), Lang::loadingScreen('notFound'));
 
         $this->h1 = LoadingScreen::name($ls);
@@ -55,8 +59,10 @@ class LoadingscreenBaseResponse extends TemplateResponse implements ICache
             $infobox[] = Lang::loadingScreen('maps').Lang::main('colon').Lang::concat(array_map(fn($x) => str_replace('[', '\\[', $x), $maps), Lang::CONCAT_NONE, fn($x) => "\n".$x);
         if ($ls['hasWideScreen'])
             $infobox[] = Lang::loadingScreen('wide');
-        $infobox[] = Lang::loadingScreen('file').Lang::main('colon').'[copy button=false]'.str_replace('[', '\\[', $ls['fileName']).'[/copy]';
-        $infobox[] = Lang::loadingScreen('id').Lang::main('colon').$this->typeId;
+        if ($ls['fileName'])
+            $infobox[] = Lang::loadingScreen('file').Lang::main('colon').'[copy button=false]'.str_replace('[', '\\[', $ls['fileName']).'[/copy]';
+        if ($this->typeId)
+            $infobox[] = Lang::loadingScreen('id').Lang::main('colon').$this->typeId;
 
         $this->infobox = new InfoboxMarkup($infobox, ['allow' => Markup::CLASS_STAFF, 'dbpage' => true], 'infobox-contents0');
 
@@ -79,7 +85,9 @@ class LoadingscreenBaseResponse extends TemplateResponse implements ICache
             $text .= '[h3]'.$caption.'[/h3][lightbox=screenshot url='.$url.' aspect='.$w.':'.$h.'][img src='.$url.' width=512 height='.round(512 * $h / $w).'][/lightbox]';
         }
 
-        if (!$text)
+        if (!$this->typeId)
+            $text = Lang::loadingScreen('noneText');
+        else if (!$text)
             $text = '[i]'.Lang::loadingScreen('noImage').'[/i]';
 
         $this->extraText = new Markup($text, ['dbpage' => true, 'allow' => Markup::CLASS_ADMIN], 'text-generic');

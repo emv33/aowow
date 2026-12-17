@@ -302,9 +302,8 @@ class ZoneBaseResponse extends TemplateResponse implements ICache
         if (!$_parentArea && !$_continent && ($_ = $this->getChatChannels()))
             $infobox[] = Lang::zone('chatChannels').Lang::main('colon').Lang::concat($_, Lang::CONCAT_NONE, fn($x) => "\n".$x);
 
-        // Map.dbc LoadingScreenID -> LoadingScreens.dbc - shown while entering the map; a continent's screen belongs to the
-        // continent, not to each zone on it
-        if (($_continent || $_type) && !$_parentArea && ($_ = self::getLoadingScreen($realMapId)))
+        // Map.dbc LoadingScreenID -> LoadingScreens.dbc - shown while entering the map the zone lies on, or that none is defined
+        if (!$_parentArea && ($_ = self::getLoadingScreen($realMapId)))
             $infobox[] = Lang::zone('loadingScreen').Lang::main('colon').$_;
         // aowow - custom end
 

@@ -2481,7 +2481,9 @@ $lang = array(
         'view'          => "View",
         'noImage'       => "The image has not been extracted.",
         'versionStd'    => "Standard",
-        'versionWide'   => "Widescreen"
+        'versionWide'   => "Widescreen",
+        'noneDefined'   => "None defined",
+        'noneText'      => "Map.dbc gives the maps below no loading screen (LoadingScreenID 0). Which image the client shows for them is decided inside the client, not by its data files."
     ),
     'quest' => array(
         'poiTitle'      => "Objective markers",
