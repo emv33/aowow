@@ -1,4 +1,29 @@
-Listview.templates.loadingscreen = {
+Listview.templates.loadingscreen = (function() {
+// the standard and widescreen version as one collection in the screenshot viewer, each stretched to the
+// width:height the client shows it at; [url, width, height] per version
+function viewLink(ls, pos) {
+    var shots = [];
+    if (ls.image)
+        shots.push({ url: ls.image[0], caption: ls.name, resize: true, aspect: ls.image[1] / ls.image[2], noMarkup: true });
+    if (ls.imageWide)
+        shots.push({ url: ls.imageWide[0], caption: ls.name + LANG.dash + LANG.loadingscreen_wide, resize: true, aspect: ls.imageWide[1] / ls.imageWide[2], noMarkup: true });
+
+    var a = $WH.ce('a');
+    a.href = shots[pos].url;
+    a.onclick = function(e) {                               // Listview.itemClick() leaves a click on a link alone
+        if (!g_isLeftClick(e))
+            return;
+
+        g_screenshots['loadingscreen' + ls.id] = shots;
+        ScreenshotViewer.show({ screenshots: 'loadingscreen' + ls.id, pos: pos });
+        return false;
+    };
+    $WH.ae(a, $WH.ct(LANG.loadingscreen_view));
+
+    return a;
+}
+
+return {
     searchable: 1,                                          // rows come in id order
 
     columns: [
@@ -17,20 +42,8 @@ Listview.templates.loadingscreen = {
 
                 // the image opens in the screenshot viewer, without leaving the listing
                 if (ls.image) {
-                    var v = $WH.ce('a');
-                    v.href = ls.image;
-                    v.className = 'q1';
-                    v.onclick = function(e) {               // Listview.itemClick() leaves a click on a link alone
-                        if (!g_isLeftClick(e))
-                            return;
-
-                        g_screenshots['loadingscreen' + ls.id] = [{ url: ls.image, caption: ls.name, resize: true, aspect: 4 / 3, noMarkup: true }];   // the client stretches it to 4:3
-                        ScreenshotViewer.show({ screenshots: 'loadingscreen' + ls.id, pos: 0 });
-                        return false;
-                    };
-                    $WH.ae(v, $WH.ct(LANG.loadingscreen_view));
                     $WH.ae(td, $WH.ct(' ('));
-                    $WH.ae(td, v);
+                    $WH.ae(td, viewLink(ls, 0));
                     $WH.ae(td, $WH.ct(')'));
                 }
             },
@@ -74,7 +87,17 @@ Listview.templates.loadingscreen = {
             name: LANG.loadingscreen_wide,
             width: '10%',
             compute: function(ls, td) {
-                return ls.wide ? LANG.yes : '';
+                if (!ls.wide)
+                    return '';
+
+                $WH.ae(td, $WH.ct(LANG.yes));
+
+                // the widescreen version, after the standard one in the viewer when both were extracted
+                if (ls.imageWide) {
+                    $WH.ae(td, $WH.ct(' ('));
+                    $WH.ae(td, viewLink(ls, ls.image ? 1 : 0));
+                    $WH.ae(td, $WH.ct(')'));
+                }
             },
             getVisibleText: function(ls) {
                 return ls.wide ? LANG.yes : '';
@@ -89,3 +112,4 @@ Listview.templates.loadingscreen = {
         return '?loadingscreen=' + ls.id;
     }
 }
+})();

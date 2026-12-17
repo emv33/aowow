@@ -16,6 +16,10 @@ class LoadingScreen
 {
     private const string IMG_DIR = 'static/images/wow/loadingscreens/';
 
+    // the width:height each version is shown stretched to, whatever the texture's own size
+    public const array ASPECT      = [4, 3];
+    public const array ASPECT_WIDE = [16, 9];
+
     /** every loading screen: id => [id, name, fileName, hasWideScreen] */
     public static function getAll() : array
     {
@@ -73,12 +77,24 @@ class LoadingScreen
         ) ?: [];
     }
 
-    /** the url of the extracted image, or null if simpleimg has not written it */
-    public static function imageUrl(array $screen) : ?string
+    /**
+     * the url of the extracted image, or null if simpleimg has not written it
+     * the widescreen version, which a screen flagged hasWideScreen has, is the same file with "Wide" appended
+     */
+    public static function imageUrl(array $screen, bool $wide = false) : ?string
     {
-        // Interface\Glues\LoadingScreens\LoadScreenDeadmines.blp -> loadscreendeadmines.jpg
+        if ($wide && !$screen['hasWideScreen'])
+            return null;
+
+        // Interface\Glues\LoadingScreens\LoadScreenDeadmines.blp -> loadscreendeadmines.jpg, loadscreendeadmineswide.jpg
         $base = strtolower(preg_replace('/\.blp$/i', '', substr(strrchr('\\'.$screen['fileName'], '\\'), 1)));
-        if (!$base || !file_exists(self::IMG_DIR.$base.'.jpg'))
+        if (!$base)
+            return null;
+
+        if ($wide)
+            $base .= 'wide';
+
+        if (!file_exists(self::IMG_DIR.$base.'.jpg'))
             return null;
 
         return Cfg::get('STATIC_URL').'/images/wow/loadingscreens/'.$base.'.jpg';

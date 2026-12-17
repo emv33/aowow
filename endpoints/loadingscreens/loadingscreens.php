@@ -54,8 +54,12 @@ class LoadingscreensBaseResponse extends TemplateResponse implements ICache
             if ($ls['hasWideScreen'])
                 $row['wide'] = 1;
 
+            // each with the width:height the viewer stretches it to
             if ($url = LoadingScreen::imageUrl($ls))
-                $row['image'] = $url;
+                $row['image'] = [$url, ...LoadingScreen::ASPECT];
+
+            if ($url = LoadingScreen::imageUrl($ls, true))
+                $row['imageWide'] = [$url, ...LoadingScreen::ASPECT_WIDE];
 
             $data[] = $row;
         }

@@ -65,10 +65,21 @@ class LoadingscreenBaseResponse extends TemplateResponse implements ICache
         /* Main Content */
         /****************/
 
-        // the image itself, opening full size in the screenshot viewer; the client stretches every screen to 4:3
-        if ($url = LoadingScreen::imageUrl($ls))
-            $text = '[lightbox=screenshot url='.$url.' aspect=4:3][img src='.$url.' width=512 height=384][/lightbox]';
-        else
+        // the image itself and its widescreen version if it has one, each opening full size in the screenshot viewer,
+        // stretched as the client shows them
+        $text = '';
+        foreach ([false, true] as $wide)
+        {
+            if (!($url = LoadingScreen::imageUrl($ls, $wide)))
+                continue;
+
+            [$w, $h] = $wide ? LoadingScreen::ASPECT_WIDE : LoadingScreen::ASPECT;
+            $caption = Lang::loadingScreen($wide ? 'versionWide' : 'versionStd');
+
+            $text .= '[h3]'.$caption.'[/h3][lightbox=screenshot url='.$url.' aspect='.$w.':'.$h.'][img src='.$url.' width=512 height='.round(512 * $h / $w).'][/lightbox]';
+        }
+
+        if (!$text)
             $text = '[i]'.Lang::loadingScreen('noImage').'[/i]';
 
         $this->extraText = new Markup($text, ['dbpage' => true, 'allow' => Markup::CLASS_ADMIN], 'text-generic');

@@ -2479,7 +2479,9 @@ $lang = array(
         'maps'          => "Shown on",
         'zoneCount'     => "Zones",
         'view'          => "View",
-        'noImage'       => "The image has not been extracted."
+        'noImage'       => "The image has not been extracted.",
+        'versionStd'    => "Standard",
+        'versionWide'   => "Widescreen"
     ),
     'quest' => array(
         'poiTitle'      => "Objective markers",
