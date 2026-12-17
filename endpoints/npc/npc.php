@@ -227,6 +227,16 @@ class NpcBaseResponse extends TemplateResponse implements ICache
         if ($this->subject->getField('npcflag') & (NPC_FLAG_SPIRIT_HEALER | NPC_FLAG_SPIRIT_GUIDE))
             $infobox[] = Lang::npc('extraFlags', CREATURE_FLAG_EXTRA_GHOST_VISIBILITY);
 
+        // aowow - custom start: what buying the next slot costs here
+        // WorldSession::HandleBuyBankSlotOpcode() charges BankBagSlotPrices.dbc of the slot bought; the bank has 7 bag slots
+        if ($this->subject->getField('npcflag') & NPC_FLAG_BANKER && ($_ = self::slotPrices('bankbagslotprices', 7)))
+            $infobox[] = Lang::npcExtra('bankSlots').Lang::main('colon').$_;
+
+        // WorldSession::HandleBuyStableSlot() charges StableSlotPrices.dbc of the slot bought, up to MAX_PET_STABLES
+        if ($this->subject->getField('npcflag') & NPC_FLAG_STABLE_MASTER && ($_ = self::slotPrices('stableslotprices', 4)))
+            $infobox[] = Lang::npcExtra('stableSlots').Lang::main('colon').$_;
+        // aowow - custom end
+
         // id
         // aowow - custom start: equipment, formations and phasing
         // `creature_equip_template`, `creature_formations` and `phase_definitions` were unread
@@ -2137,6 +2147,21 @@ class NpcBaseResponse extends TemplateResponse implements ICache
                           ['allow' => Markup::CLASS_ADMIN], 'level-curve-generic');
     }
 
+
+    // aowow - custom
+    /** the price of each purchasable slot, slot 1 first, from a DBC copy of [id => cost in copper] */
+    private static function slotPrices(string $table, int $maxSlots) : string
+    {
+        $prices = DB::Aowow()->selectCol('SELECT `id` AS ARRAY_KEY, `cost` FROM %n WHERE `id` BETWEEN 1 AND %i ORDER BY `id` ASC', '::'.$table, $maxSlots) ?: [];
+        if (!$prices)
+            return '';
+
+        $li = '';
+        foreach ($prices as $slot => $cost)
+            $li .= '[li]'.Lang::npcExtra('slotN', [$slot]).Lang::main('colon').($cost ? '[money='.$cost.']' : Lang::npcExtra('slotFree')).'[/li]';
+
+        return '[ul]'.$li.'[/ul]';
+    }
 
     // aowow - custom: the template's `creature_template_addon` and a spawn's own `creature_addon` read the same way
     /** @param array $lc  an addon row, keys lowercased */

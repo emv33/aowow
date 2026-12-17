@@ -286,6 +286,28 @@ class RaceBaseResponse extends TemplateResponse implements ICache
             ), AchievementList::$brickFile));
         }
 
+        // aowow - custom start: tab: random names
+        // NameGen.dbc - what the character creation screen's random name button picks from, per sex (0: male, 1: female)
+        $names = [];
+        foreach (DB::Aowow()->selectAssoc('SELECT `sex`, `name` FROM ::namegen WHERE `raceId` = %i ORDER BY `name` ASC', $this->typeId) ?: [] as $r)
+            $names[(int)$r['sex']][] = Util::htmlEscape($r['name']);
+
+        if ($names)
+        {
+            $head = $body = '';
+            foreach ([0, 1] as $sex)
+            {
+                if (empty($names[$sex]))
+                    continue;
+
+                $head .= '<th>'.Lang::main('sex', $sex + 1).' ('.count($names[$sex]).')</th>';
+                $body .= '<td style="vertical-align: top">'.implode(', ', $names[$sex]).'</td>';
+            }
+
+            $this->lvTabs->addDataTab('random-names', Lang::race('randomNames'), '<table class="grid"><tr>'.$head.'</tr><tr>'.$body.'</tr></table>');
+        }
+        // aowow - custom end
+
         // tab: condition-for
         $cnd = new Conditions();
         $cnd->getByCondition(Type::CHR_RACE, $this->typeId)->prepare();

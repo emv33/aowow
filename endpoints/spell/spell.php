@@ -3703,7 +3703,35 @@ class SpellBaseResponse extends TemplateResponse implements ICache
         else
             $nameMV = Util::ucFirst(Lang::game('npc')).' #'.$effMV;
 
-        return [$nameMV, $nameMVB ?? null, null, null];
+        // aowow - custom: Spell::EffectSummonPet() renames the pet with ObjectMgr::GeneratePetName()
+        if ($effIdOrAura == SPELL_EFFECT_SUMMON_PET && $effMV > 0)
+            $markup = self::summonedPetName($effMV);
+
+        return [$nameMV, $nameMVB ?? null, $markup ?? null, null];
+    }
+
+    // aowow - custom
+    /**
+     * ObjectMgr::GeneratePetName(): one word of each half of `pet_name_generation` for the entry joined; without both
+     * halves the name of the creature's CreatureFamily.dbc family, or failing that the creature's own name
+     */
+    private static function summonedPetName(int $npcId) : ?string
+    {
+        $halves = [0 => 0, 1 => 0];
+        if (self::hasTable('pet_name_generation'))
+            foreach (DB::World()->selectCol('SELECT `half` AS ARRAY_KEY, COUNT(*) FROM pet_name_generation WHERE `entry` = %i GROUP BY `half`', $npcId) ?: [] as $half => $n)
+                $halves[$half] = (int)$n;
+
+        if ($halves[0] && $halves[1])
+            return Lang::spell('petNameGenerated', [$halves[0] * $halves[1], $npcId]);
+
+        $family = (int)DB::World()->selectCell('SELECT `family` FROM creature_template WHERE `entry` = %i', $npcId);
+        if ($family && DB::Aowow()->selectCell('SHOW TABLES LIKE %s', 'dbc_creaturefamily'))
+            if ($_ = DB::Aowow()->selectRow('SELECT `name_loc0`, `name_loc'.Lang::getLocale()->value.'` AS "name" FROM dbc_creaturefamily WHERE `id` = %i', $family))
+                if ($name = $_['name'] ?: $_['name_loc0'])
+                    return Lang::spell('petNameFixed', [Util::jsEscape(str_replace('[', '\\[', $name))]);   // spell.tpl.php puts the markup in a '-quoted js string
+
+        return null;
     }
 
     private function effectMVZone(int $effIdOrAura, int $effMin, int $effMax, int $effMV, int $effMVB) : array

@@ -1060,6 +1060,54 @@ class ObjectBaseResponse extends TemplateResponse implements ICache
 
     // aowow - custom start
     /** read as GameObjectTemplate's union and its helpers (IsDespawnAtAction(), GetAutoCloseTime(), GetCooldown()) do */
+    // aowow - custom
+    /**
+     * the stop frames TransportMgr::GeneratePath() builds from the TaxiPathNode.dbc path of a GAMEOBJECT_TYPE_MO_TRANSPORT:
+     * a node flagged exactly 2 is a stop, waited at for its Delay in seconds; a node that teleports (flag 1 or a map change
+     * to the next node) ends a segment, and the node right after it is skipped
+     *
+     * @return string[] one markup line per stop, in path order
+     */
+    private function transportStops(int $pathId) : array
+    {
+        if ($pathId <= 0 || !DB::Aowow()->selectCell('SHOW TABLES LIKE %s', 'dbc_taxipathnode'))
+            return [];
+
+        $nodes = array_values(DB::Aowow()->selectAssoc('SELECT `mapId`, `posX`, `posY`, `flags`, `delay` FROM dbc_taxipathnode WHERE `pathId` = %i ORDER BY `nodeIdx` ASC', $pathId) ?: []);
+
+        $out       = [];
+        $mapChange = false;
+        foreach ($nodes as $i => $n)
+        {
+            if ($mapChange)
+            {
+                $mapChange = false;
+                continue;
+            }
+
+            if ($i != count($nodes) - 1 && ($n['flags'] & 1 || $n['mapId'] != $nodes[$i + 1]['mapId']))
+            {
+                $mapChange = true;
+                continue;
+            }
+
+            if ($n['flags'] != 2)
+                continue;
+
+            $where = '';
+            if ($pos = WorldPosition::toZonePos((int)$n['mapId'], (float)$n['posX'], (float)$n['posY']))
+            {
+                $this->extendGlobalIds(Type::ZONE, $pos[0]['areaId']);
+                $where = '[zone='.$pos[0]['areaId'].']';
+            }
+
+            $wait  = $n['delay'] ? DateTime::formatTimeElapsed($n['delay'] * 1000) : '0';
+            $out[] = Lang::gameObject('transportStop', [$where ?: Lang::nf((float)$n['posX'], 1).', '.Lang::nf((float)$n['posY'], 1), $wait]);
+        }
+
+        return $out;
+    }
+
     private function getTemplateDetails(bool $withFlags = true) : array
     {
         $r = DB::World()->selectRow(
@@ -1169,6 +1217,14 @@ class ObjectBaseResponse extends TemplateResponse implements ICache
                     $out[] = Lang::gameObject('transportSpeed', [$d(1), $d(2)]);
                 if ($d(8))
                     $out[] = Lang::gameObject('canBeStopped');
+                // aowow - custom: where it waits, and for how long
+                if ($_ = $this->transportStops($d(0)))
+                    $out[] = Lang::gameObject('transportStops').Lang::main('colon').'[ul][li]'.implode('[/li][li]', $_).'[/li][/ul]';
+                break;
+            case GO_TYPE_TRANSPORT:
+                // aowow - custom: GameObject::GetTransportPeriod() - TransportMgr keeps the entry's last TransportAnimation.dbc TimeIndex
+                if ($_ = (int)DB::Aowow()->selectCell('SELECT MAX(`timeIndex`) FROM ::transportanimation WHERE `transportId` = %i', $this->typeId))
+                    $out[] = Lang::gameObject('transportPeriod', [DateTime::formatTimeElapsedFloat($_)]);
                 break;
             case GO_TYPE_RITUAL:
                 // GameObject::Use(): the spell goes off once this many players have clicked it

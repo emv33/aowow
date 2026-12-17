@@ -982,7 +982,8 @@ var mn_database = [
     [125, 'Spell Schools', '?schools', null, {requiredAccess: 1726}],    // aowow - custom
     [126, 'Stats', '?stats', null, {requiredAccess: 1726}],    // aowow - custom
     [127, 'Combat Ratings', '?combatratings', null, {requiredAccess: 1726}],    // aowow - custom
-    [128, 'Item Stat Types', '?itemmods', null, {requiredAccess: 1726}]    // aowow - custom
+    [128, 'Item Stat Types', '?itemmods', null, {requiredAccess: 1726}],    // aowow - custom
+    [129, 'Game Tips', '?gametips', null, {requiredAccess: 1726}]    // aowow - custom
 ];
 
 var mn_guides = [

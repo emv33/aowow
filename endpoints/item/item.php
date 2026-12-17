@@ -484,6 +484,20 @@ class ItemBaseResponse extends TemplateResponse implements ICache
         if (($_ = $this->subject->getField('foodType')) && ($food = Lang::exist('pet', 'food', (string)$_)))
             $infobox[] = Lang::item('petFood').$food;
 
+        // aowow - custom: Stationery.dbc - the mail stationery this item lets its owner write on
+        // (flag 0x1: the default one, usable without the item; 0x2: Blizzard stationery)
+        if ($st = DB::Aowow()->selectRow('SELECT `id`, `texture`, `flags` FROM ::stationery WHERE `itemId` = %i', $this->typeId))
+        {
+            $notes = [];
+            if ($st['flags'] & 0x1)
+                $notes[] = Lang::item('stationeryFlags', 0);
+            if ($st['flags'] & 0x2)
+                $notes[] = Lang::item('stationeryFlags', 1);
+
+            $name = substr(strrchr('\\'.$st['texture'], '\\'), 1) ?: '#'.$st['id'];
+            $infobox[] = Lang::item('stationery').Lang::main('colon').str_replace('[', '\\[', $name).($notes ? ' ('.implode(', ', $notes).')' : '');
+        }
+
         // extendedCost
         if (!empty($this->subject->getExtendedCost([], $_reqRating)[$this->typeId]))
         {

@@ -27,6 +27,13 @@ class ZoneBaseResponse extends TemplateResponse implements ICache
 
     private ZoneList $subject;
 
+    // aowow - custom: ChannelDBCFlags (Channel.h) and LANG_CHANNEL_CITY (Language.h)
+    private const int CHANNEL_DBC_FLAG_ZONE_DEP  = 0x00002;
+    private const int CHANNEL_DBC_FLAG_GLOBAL    = 0x00004;
+    private const int CHANNEL_DBC_FLAG_CITY_ONLY = 0x00010;
+    private const int CHANNEL_DBC_FLAG_GUILD_REQ = 0x20000;
+    private const int LANG_CHANNEL_CITY          = 819;
+
     public function __construct(string $id)
     {
         parent::__construct($id);
@@ -279,7 +286,26 @@ class ZoneBaseResponse extends TemplateResponse implements ICache
             // `lfg_dungeon_template` - where the Dungeon Finder teleports a group in; LFGMgr falls back to the entrance areatrigger without it
             if ($_ = self::getLFGEntrance($lfg['id'], $mapId))
                 $infobox[] = Lang::zone('lfgEntrance').Lang::main('colon').$_;
+
+            // LFGDungeonGroup.dbc - the heading the Dungeon Finder lists the dungeon under, one per difficulty
+            if ($_ = self::getLFGGroups($mapId))
+                $infobox[] = Lang::zone('lfgGroup').Lang::main('colon').Lang::concat($_, Lang::CONCAT_NONE);
         }
+
+        // MapDifficulty.dbc RaidDuration - InstanceSaveManager::LoadResetTimes() resets a difficulty that has one every
+        // RaidDuration * Rate.InstanceResetTime, cut to whole days and never below one; one without a duration keeps no lockout
+        $realMapId = $this->subject->getField('mapIdBak');   // mapId may be the map the zone is drawn on, not the one it is on
+        if (!in_array($realMapId, [0, 1, 530, 571]) && ($_ = self::getLockouts($realMapId)))
+            $infobox[] = Lang::zone('lockout').Lang::main('colon').$_;
+
+        // ChatChannels.dbc - the constant channels a player in this zone is put into (Player::UpdateLocalChannels())
+        if (!$_parentArea && !$_continent && ($_ = $this->getChatChannels()))
+            $infobox[] = Lang::zone('chatChannels').Lang::main('colon').Lang::concat($_, Lang::CONCAT_NONE, fn($x) => "\n".$x);
+
+        // Map.dbc LoadingScreenID -> LoadingScreens.dbc - shown while entering the map; a continent's screen belongs to the
+        // continent, not to each zone on it
+        if (($_continent || $_type) && !$_parentArea && ($_ = self::getLoadingScreen($realMapId)))
+            $infobox[] = Lang::zone('loadingScreen').Lang::main('colon').$_;
         // aowow - custom end
 
         // aowow - custom start: `instance_template` was read nowhere
@@ -1292,10 +1318,6 @@ class ZoneBaseResponse extends TemplateResponse implements ICache
         if ($flags & AREA_FLAG_WINTERGRASP_2)
             $lines[] = Lang::zone('hearthAndRez');
 
-        // Player::CanJoinConstantChannelInZone - zone dependent channels (General, LocalDefense, ...)
-        if ($flags & AREA_FLAG_ARENA_INSTANCE)
-            $lines[] = Lang::zone('noZoneChannels');
-
         return $lines;
     }
 
@@ -1325,6 +1347,149 @@ class ZoneBaseResponse extends TemplateResponse implements ICache
         $r = DB::Aowow()->selectRow('SELECT `id`, `levelMin`, `levelMax`, `targetLevel`, `type`, `expansion` FROM dbc_lfgdungeons WHERE `mapId` = %i ORDER BY `difficulty` ASC LIMIT 1', $mapId);
 
         return $r ? array_map('intVal', $r) : null;
+    }
+
+    /** LFGDungeonGroup.dbc - the group every difficulty of the map is listed under, with its parent group if it has one */
+    private static function getLFGGroups(int $mapId) : array
+    {
+        if ($mapId <= 0 || !self::hasTable('dbc_lfgdungeons'))
+            return [];
+
+        $loc  = Lang::getLocale()->value;
+        $rows = DB::Aowow()->selectAssoc(
+           'SELECT   g.`id` AS ARRAY_KEY, MAX(IFNULL(NULLIF(g.`name_loc'.$loc.'`, ""), g.`name_loc0`)) AS "name", MAX(IFNULL(NULLIF(p.`name_loc'.$loc.'`, ""), p.`name_loc0`)) AS "parent"
+            FROM     dbc_lfgdungeons d
+            JOIN     ::lfgdungeongroup g ON g.`id` = d.`groupId`
+            LEFT JOIN ::lfgdungeongroup p ON p.`id` = g.`parentGroupId` AND p.`id` <> g.`id`
+            WHERE    d.`mapId` = %i
+            GROUP BY g.`id`
+            ORDER BY MIN(d.`difficulty`) ASC',
+            $mapId
+        ) ?: [];
+
+        return array_values(array_map(fn($r) => $r['parent'] ? $r['parent'].' &ndash; '.$r['name'] : $r['name'], array_filter($rows, fn($r) => $r['name'])));
+    }
+
+    /** MapDifficulty.dbc RaidDuration of every difficulty that keeps a lockout, labeled by difficulty when there is more than one */
+    private static function getLockouts(int $mapId) : string
+    {
+        if ($mapId <= 0 || !self::hasTable('dbc_mapdifficulty') || !self::hasTable('dbc_map'))
+            return '';
+
+        $rows = DB::Aowow()->selectAssoc(
+           'SELECT md.`difficulty`, md.`raidDuration`, md.`nPlayer`, m.`areaType`
+            FROM   dbc_mapdifficulty md
+            JOIN   dbc_map m ON m.`id` = md.`mapId`
+            WHERE  md.`mapId` = %i AND md.`raidDuration` > 0
+            ORDER BY md.`difficulty` ASC',
+            $mapId
+        ) ?: [];
+
+        if (!$rows)
+            return '';
+
+        $out = [];
+        foreach ($rows as $r)
+        {
+            // InstanceSaveManager::LoadResetTimes(): uint32((RaidDuration * rate / DAY) * DAY), at least DAY - at rate 1
+            $days = max(1, intdiv((int)$r['raidDuration'], DAY));
+            $time = Lang::formatTime($days * DAY * 1000);
+
+            // Difficulty: a raid (MAP_RAID) has 10 / 25 normal, then 10 / 25 heroic; a dungeon normal, then heroic
+            $heroic = $r['areaType'] == 2 ? $r['difficulty'] >= 2 : $r['difficulty'] >= 1;
+            $out[]  = [Lang::zone($heroic ? 'lockoutModeHc' : 'lockoutMode', [(int)$r['nPlayer']]), $time];
+        }
+
+        if (count(array_unique(array_column($out, 1))) == 1)
+            return $out[0][1];
+
+        return Lang::concat($out, Lang::CONCAT_NONE, fn($x) => "\n".$x[0].Lang::main('colon').$x[1]);
+    }
+
+    /**
+     * ChatChannels.dbc, filtered as Player::CanJoinConstantChannelInZone() does for this zone and named as
+     * Channel::GetChannelName() names them: a global channel has one name, a city channel is named after
+     * LANG_CHANNEL_CITY and every other one after the zone
+     */
+    private function getChatChannels() : array
+    {
+        $rows = DB::Aowow()->selectAssoc('SELECT `id`, `flags`, `name_loc0`, `name_loc'.Lang::getLocale()->value.'` AS "name" FROM ::chatchannels ORDER BY `id` ASC') ?: [];
+        if (!$rows)
+            return [];
+
+        $flags    = $this->subject->getField('flags');
+        $zoneName = $this->h1;
+        // the core names it after the zone's AreaTable.dbc row; the page title may be the map's name instead
+        if (self::hasTable('dbc_areatable') && ($_ = DB::Aowow()->selectRow('SELECT `name_loc0`, `name_loc'.Lang::getLocale()->value.'` AS "name" FROM dbc_areatable WHERE `id` = %i', $this->typeId)))
+            $zoneName = $_['name'] ?: $_['name_loc0'];
+        $cityName = null;
+        $out      = [];
+
+        foreach ($rows as $r)
+        {
+            $cf   = (int)$r['flags'];
+            $name = $r['name'] ?: $r['name_loc0'];
+            if (!$name)
+                continue;
+
+            if ($cf & self::CHANNEL_DBC_FLAG_ZONE_DEP && $flags & AREA_FLAG_ARENA_INSTANCE)
+                continue;
+
+            if ($cf & self::CHANNEL_DBC_FLAG_CITY_ONLY && !($flags & AREA_FLAG_SLAVE_CAPITAL))
+                continue;
+
+            if (!($cf & self::CHANNEL_DBC_FLAG_GLOBAL))
+            {
+                if ($cf & self::CHANNEL_DBC_FLAG_CITY_ONLY)
+                    $name = str_replace('%s', $cityName ??= self::getCityChannelName(), $name);
+                else
+                    $name = str_replace('%s', $zoneName, $name);
+            }
+
+            // a guild member is kept out of it
+            if ($cf & self::CHANNEL_DBC_FLAG_GUILD_REQ)
+                $name .= ' ('.Lang::zone('channelNoGuild').')';
+
+            $out[] = str_replace('[', '\\[', $name);
+        }
+
+        return $out;
+    }
+
+    /** trinity_string LANG_CHANNEL_CITY, which a city channel's name is completed with */
+    private static function getCityChannelName() : string
+    {
+        if (!self::hasTable('trinity_string', false))
+            return 'City';
+
+        $r = DB::World()->selectRow('SELECT * FROM trinity_string WHERE `entry` = %i', self::LANG_CHANNEL_CITY);
+        if (!$r)
+            return 'City';
+
+        $loc = Lang::getLocale()->value;
+
+        return ($loc ? ($r['content_loc'.$loc] ?? null) : null) ?: ($r['content_default'] ?? 'City');
+    }
+
+    /** Map.dbc LoadingScreenID resolved through LoadingScreens.dbc, as an image if `simpleimg` has extracted it */
+    private static function getLoadingScreen(int $mapId) : ?string
+    {
+        if ($mapId < 0 || !self::hasTable('dbc_map'))
+            return null;
+
+        $file = DB::Aowow()->selectCell('SELECT ls.`fileName` FROM dbc_map m JOIN ::loadingscreens ls ON ls.`id` = m.`loadingScreenId` WHERE m.`id` = %i', $mapId);
+        if (!$file)
+            return null;
+
+        // Interface\Glues\LoadingScreens\LoadScreenDeadmines.blp -> loadscreendeadmines.jpg, as simpleimg writes it
+        $base = strtolower(preg_replace('/\.blp$/i', '', substr(strrchr('\\'.$file, '\\'), 1)));
+        if (!file_exists('static/images/wow/loadingscreens/'.$base.'.jpg'))
+            return null;
+
+        $src = Cfg::get('STATIC_URL').'/images/wow/loadingscreens/'.$base.'.jpg';
+
+        // the client stretches every screen to 4:3, whatever size the texture has
+        return "\n".'[url='.$src.'][img src='.$src.' width=256 height=192 border=0][/url]';
     }
 
     /**

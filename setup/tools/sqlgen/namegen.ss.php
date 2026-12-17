@@ -1,0 +1,21 @@
+<?php
+
+namespace Aowow;
+
+if (!defined('AOWOW_REVISION'))
+    die('illegal access');
+
+if (!CLI)
+    die('not in cli mode');
+
+
+// aowow - custom
+CLISetup::registerSetup('sql', new class extends SetupScript
+{
+    use TrDBCcopy;
+
+    protected string $command        = 'namegen';
+    protected array  $dbcSourceFiles = ['namegen'];
+});
+
+?>
