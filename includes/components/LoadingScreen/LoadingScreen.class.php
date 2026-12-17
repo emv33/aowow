@@ -18,7 +18,7 @@ class LoadingScreen
 
     // the width:height each version is shown stretched to, whatever the texture's own size
     public const array ASPECT      = [4, 3];
-    public const array ASPECT_WIDE = [16, 9];
+    public const array ASPECT_WIDE = [16, 10];
 
     /** every loading screen: id => [id, name, fileName, hasWideScreen] */
     public static function getAll() : array
