@@ -76,6 +76,7 @@ class Lang
     private static array $warden;                          // aowow - custom
     private static array $form;                            // aowow - custom
     private static array $attribute;                       // aowow - custom
+    private static array $loadingScreen;                   // aowow - custom
     private static array $spawns;                          // aowow - custom
     private static array $rawRow;
     private static array $dataIntegrity;

@@ -36,6 +36,7 @@ class Listview implements \JsonSerializable
         'gossip'            => ['template' => 'gossip',            'id' => 'gossip',                                              ], // aowow - custom
         'language'          => ['template' => 'language',          'id' => 'languages',                                           ], // aowow - custom
         'gametip'           => ['template' => 'gametip',           'id' => 'gametips',                                            ], // aowow - custom
+        'loadingscreen'     => ['template' => 'loadingscreen',     'id' => 'loadingscreens',                                      ], // aowow - custom
         'smartai'           => ['template' => 'smartai',           'id' => 'smartai',                                             ], // aowow - custom
         'text'              => ['template' => 'text',              'id' => 'texts',                                               ], // aowow - custom
         'teleport'          => ['template' => 'teleport',          'id' => 'teleports',                                           ], // aowow - custom

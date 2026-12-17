@@ -1471,25 +1471,13 @@ class ZoneBaseResponse extends TemplateResponse implements ICache
         return ($loc ? ($r['content_loc'.$loc] ?? null) : null) ?: ($r['content_default'] ?? 'City');
     }
 
-    /** Map.dbc LoadingScreenID resolved through LoadingScreens.dbc, as an image if `simpleimg` has extracted it */
+    /** Map.dbc LoadingScreenID: a link opening the image, and one to the screen's page listing every zone that shows it */
     private static function getLoadingScreen(int $mapId) : ?string
     {
-        if ($mapId < 0 || !self::hasTable('dbc_map'))
+        if (!($ls = LoadingScreen::forMap($mapId)))
             return null;
 
-        $file = DB::Aowow()->selectCell('SELECT ls.`fileName` FROM dbc_map m JOIN ::loadingscreens ls ON ls.`id` = m.`loadingScreenId` WHERE m.`id` = %i', $mapId);
-        if (!$file)
-            return null;
-
-        // Interface\Glues\LoadingScreens\LoadScreenDeadmines.blp -> loadscreendeadmines.jpg, as simpleimg writes it
-        $base = strtolower(preg_replace('/\.blp$/i', '', substr(strrchr('\\'.$file, '\\'), 1)));
-        if (!file_exists('static/images/wow/loadingscreens/'.$base.'.jpg'))
-            return null;
-
-        $src = Cfg::get('STATIC_URL').'/images/wow/loadingscreens/'.$base.'.jpg';
-
-        // the client stretches every screen to 4:3, whatever size the texture has
-        return "\n".'[url='.$src.'][img src='.$src.' width=256 height=192 border=0][/url]';
+        return LoadingScreen::popupLink($ls).' ([url=?loadingscreen='.$ls['id'].']'.Lang::loadingScreen('allZones').'[/url])';
     }
 
     /**

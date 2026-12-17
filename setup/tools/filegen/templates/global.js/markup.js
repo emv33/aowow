@@ -1527,7 +1527,8 @@ var Markup = {
                 unnamed: { req: true,  valid: /^(map|model|screenshot)$/ },
                 zone:    { req: false, valid: /^-?[0-9]+[a-z]?$/i },
                 floor:   { req: false, valid: /^[0-9]+$/ },
-                pins:    { req: false, valid: /^[0-9]+$/ }
+                pins:    { req: false, valid: /^[0-9]+$/ },
+                url:     { req: false, valid: /^[^\s"'<>]+$/ }  // aowow - custom: the image [lightbox=screenshot] shows
             },
             validate: function(attr)
             {
@@ -1540,6 +1541,8 @@ var Markup = {
                     case 'model':
                         break;
                     case 'screenshot':
+                        if (attr.url)                       // aowow - custom: an image by url, in the screenshot viewer
+                            return true;
                         break;
                 }
                 return false;
@@ -1560,6 +1563,23 @@ var Markup = {
 
                         onclick = 'if (!g_isLeftClick(event)) return; MapViewer.show({ link: \'' + link + '\' }); return false;';
                         break;
+                    // aowow - custom start: a text link opening one image in the screenshot viewer, captioned with the link text
+                    case 'screenshot':
+                        url = attr.url;
+
+                        if (!g_screenshots[Markup.uid])
+                            g_screenshots[Markup.uid] = [];
+
+                        onclick = 'if (!g_isLeftClick(event)) return; ScreenshotViewer.show({screenshots: \'' + Markup.uid + '\', pos: ' + g_screenshots[Markup.uid].length + '}); return false;';
+
+                        g_screenshots[Markup.uid].push({
+                            url:      attr.url,
+                            caption:  Markup._safeHtml(attr._textContents || ''),
+                            resize:   true,                 // scaled down to the viewer like an uploaded screenshot
+                            noMarkup: true
+                        });
+                        break;
+                    // aowow - custom end
                 }
 
                 if (url && onclick)

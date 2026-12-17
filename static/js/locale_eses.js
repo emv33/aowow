@@ -983,7 +983,8 @@ var mn_database = [
     [126, 'Stats', '?stats', null, {requiredAccess: 1726}],    // aowow - custom
     [127, 'Combat Ratings', '?combatratings', null, {requiredAccess: 1726}],    // aowow - custom
     [128, 'Item Stat Types', '?itemmods', null, {requiredAccess: 1726}],    // aowow - custom
-    [129, 'Game Tips', '?gametips', null, {requiredAccess: 1726}]    // aowow - custom
+    [129, 'Game Tips', '?gametips', null, {requiredAccess: 1726}],    // aowow - custom
+    [130, 'Loading Screens', '?loadingscreens', null, {requiredAccess: 1726}]    // aowow - custom
 ];
 
 var mn_guides = [
@@ -5578,6 +5579,9 @@ var LANG = {
         15: "Transport"
     },
     transport_notspawned: "not spawned",
+    loadingscreen_view:   "view",                    // aowow - custom start: ?loadingscreens
+    loadingscreen_maps:   "Shown on",
+    loadingscreen_wide:   "Widescreen",                // aowow - custom end
     fitaxipath: {
         route:        "Route",
         zones:        "Zones",

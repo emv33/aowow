@@ -2470,6 +2470,19 @@ $lang = array(
             "Поля боя",                 null,                       "Запределье",               "Арены",                    "Нордскол"
         )
     ),
+    'loadingScreen' => array(                               // aowow - custom: LoadingScreens.dbc
+        'title'         => "Loading Screens",
+        'singular'      => "Loading screen",
+        'notFound'      => "This loading screen doesn't exist.",
+        'id'            => "Loading screen ID",
+        'file'          => "File",
+        'wide'          => "Has a widescreen version",
+        'maps'          => "Shown on",
+        'zoneCount'     => "Zones",
+        'view'          => "View",
+        'noImage'       => "The image has not been extracted.",
+        'allZones'      => "all zones showing it"
+    ),
     'quest' => array(
         'poiTitle'      => "Objective markers",
         'poiObjective'  => 'Objective %1$d',
