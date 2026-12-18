@@ -55,8 +55,8 @@ class ItemsubclassesBaseResponse extends TemplateResponse implements ICache
                     'subClass'  => $sub,
                     'className' => ItemSubClass::className($class),
                     'items'     => $counts[$class][$sub] ?? 0,
-                    'skills'    => array_map(fn($id, $n) => [$id, $n], array_keys($profs[$class][$sub] ?? []), $profs[$class][$sub] ?? []),
-                    'classes'   => array_map(fn($id) => [$id, Lang::game('cl', $id)], array_keys($classes[$class][$sub] ?? []))
+                    'skills'    => array_map(fn($id, $x) => [$id, ...$x], array_keys($profs[$class][$sub] ?? []), $profs[$class][$sub] ?? []),   // [spellId, name, icon]
+                    'classes'   => array_keys($classes[$class][$sub] ?? [])
                 );
             }
         }

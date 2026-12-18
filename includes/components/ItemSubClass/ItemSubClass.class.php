@@ -90,22 +90,23 @@ class ItemSubClass
      * the skill line spells with SPELL_EFFECT_PROFICIENCY granting each subclass - the ones teaching the weapon
      * or armor skill (Axes, Plate Mail, ..)
      *
-     * @return array class => [subClass => [spellId => name]]
+     * @return array class => [subClass => [spellId => [name, icon]]]
      */
     public static function proficiencies() : array
     {
         $rows = DB::Aowow()->selectAssoc(
-           'SELECT `id`, `equippedItemClass`, `equippedItemSubClassMask`, `name_loc0`, `name_loc'.Lang::getLocale()->value.'` AS "name"
-            FROM   ::spell
+           'SELECT s.`id`, `equippedItemClass`, `equippedItemSubClassMask`, s.`name_loc0`, s.`name_loc'.Lang::getLocale()->value.'` AS "name", ic.`name` AS "icon"
+            FROM   ::spell s
+            LEFT JOIN ::icons ic ON ic.`id` = s.`iconId`
             WHERE  `skillLine1` > 0 AND `equippedItemClass` >= 0 AND `equippedItemSubClassMask` <> 0 AND (`effect1Id` = %i OR `effect2Id` = %i OR `effect3Id` = %i)
-            ORDER BY `id` ASC',
+            ORDER BY s.`id` ASC',
             SPELL_EFFECT_PROFICIENCY, SPELL_EFFECT_PROFICIENCY, SPELL_EFFECT_PROFICIENCY
         ) ?: [];
 
         $out = [];
         foreach ($rows as $r)
             foreach (Util::mask2bits((int)$r['equippedItemSubClassMask']) as $sub)
-                $out[$r['equippedItemClass']][$sub][$r['id']] = $r['name'] ?: $r['name_loc0'];
+                $out[$r['equippedItemClass']][$sub][$r['id']] = [$r['name'] ?: $r['name_loc0'], $r['icon'] ?: DEFAULT_ICON];
 
         return $out;
     }
