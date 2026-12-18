@@ -5062,3 +5062,42 @@ Listview.funcBox = {
         return str;
     }
 };
+
+// aowow - custom start: moved here from staff.js, the CSV link of a listview also shows for visitors while PUBLIC_ACCESS is on
+var listviewIdList = new function () {
+    function onShow(container, i, str) {
+        Lightbox.setSize(950, 590);
+
+        if (i) {
+            container.className = 'modelviewer';
+
+            var div = $WH.ce('div');
+            var pre = $WH.ce('pre');
+            container.debug = pre;
+            pre.className = 'code';
+            $WH.ae(div, pre);
+            $WH.ae(container, div);
+
+            var a = $WH.ce('a');
+            a.className = 'modelviewer-close';
+            a.href = 'javascript:;';
+            a.onclick = Lightbox.hide;
+            $WH.ae(a, $WH.ce('span'));
+            $WH.ae(container, a);
+
+            clear = $WH.ce('div');
+            clear.className = 'clear';
+            $WH.ae(container, clear);
+        }
+
+        var ta = $('<textarea>').css('height', '100px').css('width', '100%').text(str);
+
+        $WH.ee(container.debug);
+        $WH.ae(container.debug, ta[0]);
+    }
+
+    this.show = function (str) {
+        Lightbox.show('debuginfo', { onShow: onShow }, str);
+    }
+};
+// aowow - custom end
