@@ -1494,10 +1494,16 @@ class NpcBaseResponse extends TemplateResponse implements ICache
                 foreach (self::addonLines($this, $addon) as $i => $line)
                     $shared['addon:'.strtok($line, ':')] = $line;
 
+                // the template's auras hold for every spawn without a row of its own, and the abilities tab already lists them:
+                // a line only where not every spawn has them; a spawn's own row always says its auras
                 if ($auras = array_filter(array_map('intVal', preg_split('/\s+/', trim((string)($addon['auras'] ?? ''))))))
                 {
                     $this->extendGlobalIds(Type::SPELL, ...$auras);
-                    $d[] = Lang::spawns('auras').Lang::main('colon').implode(', ', array_map(fn($x) => '[spell='.$x.']', $auras));
+                    $line = Lang::spawns('auras').Lang::main('colon').implode(', ', array_map(fn($x) => '[spell='.$x.']', $auras));
+                    if (isset($addons[$guid]))
+                        $d[] = $line;
+                    else
+                        $shared['auras'] = $line;
                 }
 
                 // a spawn's own ScriptName replaces the template's script (ObjectMgr::GetScriptId of the CreatureData)

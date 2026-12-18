@@ -122,6 +122,14 @@ class SpawnTab
             foreach ($byGuid('SELECT sg.`spawnId`, sg.`groupId`, sgt.`GroupName` FROM spawn_group sg LEFT JOIN spawn_group_template sgt ON sgt.`groupId` = sg.`groupId` WHERE sg.`spawnType` = %i AND sg.`spawnId` IN %in', $spawnType, $guids) as $g)
                 $groups[(int)$g['spawnId']][] = self::esc((string)($g['GroupName'] ?: Lang::xRef('unnamedGroup', [(int)$g['groupId']])));
 
+        // every spawn in the same groups: the infobox's references already name them (XRef::spawnGroups()), where it is shown
+        if ($groups && count($groups) == count($guids) && User::canSee(U_GROUP_STAFF))
+        {
+            $sets = array_unique(array_map(function ($g) { sort($g); return implode("\n", $g); }, $groups));
+            if (count($sets) == 1)
+                $groups = [];
+        }
+
         $pools = [];
         if (self::hasTable('pool_members'))
             foreach ($byGuid('SELECT `spawnId`, `poolSpawnId`, `chance` FROM pool_members WHERE `type` = %i AND `spawnId` IN %in', $spawnType, $guids) as $p)
