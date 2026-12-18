@@ -113,7 +113,7 @@ return {
     ],
 
     getItemLink: function(isc) {
-        return '?itemsubclass=' + isc.id;
+        return '?itemsubclass=' + isc.itemClass + '.' + isc.subClass;
     }
 }
 })();

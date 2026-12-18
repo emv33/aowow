@@ -49,7 +49,7 @@ class ItemsubclassesBaseResponse extends TemplateResponse implements ICache
             foreach ($subs as $sub => $name)
             {
                 $data[] = array(
-                    'id'        => $class.'.'.$sub,
+                    'id'        => ($class << 8) | $sub,       // a "2.10" would go out as the number 2.1: the json encoder checks for numbers
                     'name'      => $name,
                     'itemClass' => $class,
                     'subClass'  => $sub,

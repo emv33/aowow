@@ -74,7 +74,6 @@ class ItemsubclassBaseResponse extends TemplateResponse implements ICache
             $this->extendGlobalIds(Type::CHR_CLASS, ...array_keys($classes));
             $infobox[] = Lang::itemSubClass('classes').$colon.implode(', ', array_map(fn($id) => '[class='.$id.']', array_keys($classes)));
         }
-        $infobox[] = Lang::itemSubClass('items').$colon.($nItems ? '[url=?items='.$class.'.'.$sub.']'.$nItems.'[/url]' : 0);
         $infobox[] = Lang::itemSubClass('id').$colon.$class.'.'.$sub;
 
         $this->infobox = new InfoboxMarkup($infobox, ['allow' => Markup::CLASS_STAFF, 'dbpage' => true], 'infobox-contents0');

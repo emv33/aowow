@@ -2478,8 +2478,7 @@ $lang = array(
         'itemClass'     => "Item class",
         'tooltipName'   => "Tooltip name",
         'skill'         => "Skill",
-        'classes'       => "Usable by",
-        'items'         => "Items"
+        'classes'       => "Usable by"
     ),
     'loadingScreen' => array(                               // aowow - custom: LoadingScreens.dbc
         'title'         => "Loading Screens",
