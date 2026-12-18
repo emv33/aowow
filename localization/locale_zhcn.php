@@ -2068,7 +2068,7 @@ $lang = array(
             19 => "Outdoor PvP"
         )
     ),
-    'gameObject' => array(
+    'gameobject' => array(
         'id'            => "对象ID：",
         'notFound'      => "这个对象不存在。",
         'unnamed'       => "[Unnamed object] #%d",

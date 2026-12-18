@@ -2068,7 +2068,7 @@ $lang = array(
             19 => "Outdoor PvP"
         )
     ),
-    'gameObject' => array(
+    'gameobject' => array(
         'id'            => "ID Entité: ",
         'notFound'      => "Cette entité n'existe pas.",
         'unnamed'       => "[Unnamed object] #%d",

@@ -49,7 +49,7 @@ class ObjectBaseResponse extends TemplateResponse implements ICache
 
         $this->subject = new GameObjectList(array(['id', $this->typeId]));
         if ($this->subject->error)
-            $this->generateNotFound(Lang::game('object'), Lang::gameObject('notFound'));
+            $this->generateNotFound(Lang::game('object'), Lang::gameobject('notFound'));
 
         $this->h1 = UIText::unescapeUISequences($this->subject->getField('name', true), Lang::FMT_HTML);
 
@@ -168,7 +168,7 @@ class ObjectBaseResponse extends TemplateResponse implements ICache
                 switch($type)
                 {
                     case LOCK_TYPE_ITEM:
-                        $l[] = Lang::gameObject('key').Lang::main('colon').$str;
+                        $l[] = Lang::gameobject('key').Lang::main('colon').$str;
                         break;
                     case LOCK_TYPE_SKILL:                   // don't display lockpicking twice
                         if ($_typeCat != -5 || $property != 1)
@@ -187,7 +187,7 @@ class ObjectBaseResponse extends TemplateResponse implements ICache
         if ($_ = $this->subject->getField('linkedTrap'))
         {
             $this->extendGlobalIds(Type::OBJECT, $_);
-            $infobox[] = Lang::gameObject('trap').Lang::main('colon').'[object='.$_.']';
+            $infobox[] = Lang::gameobject('trap').Lang::main('colon').'[object='.$_.']';
         }
 
         // aowow - custom: the type dependent data<n> fields and the template addon's gold and flags; a spawn's override replaces the
@@ -226,7 +226,7 @@ class ObjectBaseResponse extends TemplateResponse implements ICache
             {
                 $n = '[url=?spellfocus='.$_.']'.Util::localizedString($sfo, 'name').'[/url]';
 
-                $infobox[] = '[tooltip name=focus]'.Lang::gameObject('focusDesc').'[/tooltip][span class=tip tooltip=focus]'.Lang::gameObject('focus').Lang::main('colon').$n.'[/span]';
+                $infobox[] = '[tooltip name=focus]'.Lang::gameobject('focusDesc').'[/tooltip][span class=tip tooltip=focus]'.Lang::gameobject('focus').Lang::main('colon').$n.'[/span]';
             }
         }
 
@@ -236,7 +236,7 @@ class ObjectBaseResponse extends TemplateResponse implements ICache
             $buff = Lang::spell('spellModOp', SPELLMOD_CHARGES).Lang::main('colon').Util::createNumRange($min, $max);
 
             // ore veins don't have charges in 335a, but the functionality is still there
-            $infobox[] = $restock > 1 ? '[tooltip name=restock]'.Lang::gameObject('restock', [DateTime::formatTimeElapsed($restock * 1000)]).'[/tooltip][span class=tip tooltip=restock]'.$buff.'[/span]' : $buff;
+            $infobox[] = $restock > 1 ? '[tooltip name=restock]'.Lang::gameobject('restock', [DateTime::formatTimeElapsed($restock * 1000)]).'[/tooltip][span class=tip tooltip=restock]'.$buff.'[/span]' : $buff;
         }
 
         // meeting stone (only on type: OBJECT_MEETINGSTONE)
@@ -252,7 +252,7 @@ class ObjectBaseResponse extends TemplateResponse implements ICache
         // capture area (only on type: OBJECT_CAPTURE_POINT)
         if ([$minPlayer, $maxPlayer, $minTime, $maxTime, $radius] = $this->subject->getField('capture'))
         {
-            $buff = Lang::gameObject('capturePoint');
+            $buff = Lang::gameobject('capturePoint');
 
             if ($minTime > 1 || $minPlayer || $radius)
                 $buff .= Lang::main('colon').'[ul]';
@@ -287,7 +287,7 @@ class ObjectBaseResponse extends TemplateResponse implements ICache
         }
         // aowow - custom end
 
-        $infobox[] = Lang::gameObject('id') . $this->typeId;
+        $infobox[] = Lang::gameobject('id') . $this->typeId;
 
         // aowow - custom: its loot tables, each on its own page
         if ($_ = LootTable::infoboxLine(['gameobject', $this->subject->getField('lootId')]))
@@ -331,7 +331,7 @@ class ObjectBaseResponse extends TemplateResponse implements ICache
                 ['parent' => 'mapper-generic'],             // Mapper
                 $spawns,                                    // mapperData
                 null,                                       // ShowOnMap
-                [Lang::gameObject('foundIn')]               // foundIn
+                [Lang::gameobject('foundIn')]               // foundIn
             );
             foreach ($spawns as $areaId => $_)
                 $this->map[3][$areaId] = ZoneList::getName($areaId);
@@ -343,7 +343,7 @@ class ObjectBaseResponse extends TemplateResponse implements ICache
                 $this->foundInZones[$areaId] = $name;
 
         if ($this->foundInZones)
-            $this->foundInZones = [Lang::gameObject('foundIn')] + $this->foundInZones;
+            $this->foundInZones = [Lang::gameobject('foundIn')] + $this->foundInZones;
         // aowow - custom end
 
 
@@ -551,7 +551,7 @@ class ObjectBaseResponse extends TemplateResponse implements ICache
                     if (in_array($relId, $tplSpells))
                     {
                         $data[$relId]['trigger'] = array_search($relId, $tplSpells);
-                        $src[] = Lang::gameObject('srcTemplate');
+                        $src[] = Lang::gameobject('srcTemplate');
                     }
                     if (in_array($relId, $smartSpells))
                         $src[] = Lang::npc('srcSmartai');
@@ -566,7 +566,7 @@ class ObjectBaseResponse extends TemplateResponse implements ICache
                     'hiddenCols' => ['skill'],
                     'extraCols'  => array(
                         "\$Listview.funcBox.createSimpleCol('trigger', 'Condition', '10%', 'trigger')",
-                        "\$Listview.funcBox.createSimpleCol('source', '".Lang::gameObject('srcColumn')."', '15%', 'source')"
+                        "\$Listview.funcBox.createSimpleCol('source', '".Lang::gameobject('srcColumn')."', '15%', 'source')"
                     )
                 ), SpellList::$brickFile));
             }
@@ -720,7 +720,7 @@ class ObjectBaseResponse extends TemplateResponse implements ICache
             {
                 $tabData = array(
                     'data' => $focusSpells->getListviewData(),
-                    'name' => Lang::gameObject('focus'),
+                    'name' => Lang::gameobject('focus'),
                     'id'   => 'focus-for'
                 );
 
@@ -746,7 +746,7 @@ class ObjectBaseResponse extends TemplateResponse implements ICache
             $this->addDataLoader('zones');
             $this->lvTabs->addListviewTab(new Listview(array(
                 'data' => $trigger->getListviewData(),
-                'name' => Lang::gameObject('triggeredBy'),
+                'name' => Lang::gameobject('triggeredBy'),
                 'id'   => 'triggerd-by',
                 'note' => sprintf(Util::$filterResultString, '?objects=6')
             ), GameObjectList::$brickFile));
@@ -859,7 +859,7 @@ class ObjectBaseResponse extends TemplateResponse implements ICache
                 $this->addDataLoader('zones');
                 $this->lvTabs->addListviewTab(new Listview(array(
                     'data' => $passengers->getListviewData(),
-                    'name' => Lang::gameObject('passengers'),
+                    'name' => Lang::gameobject('passengers'),
                     'id'   => 'npc-passengers'
                 ), CreatureList::$brickFile));
             }
@@ -875,7 +875,7 @@ class ObjectBaseResponse extends TemplateResponse implements ICache
                 $this->addDataLoader('zones');
                 $this->lvTabs->addListviewTab(new Listview(array(
                     'data' => $passengers->getListviewData(),
-                    'name' => Lang::gameObject('passengers'),
+                    'name' => Lang::gameobject('passengers'),
                     'id'   => 'object-passengers'
                 ), GameObjectList::$brickFile));
             }
@@ -983,13 +983,13 @@ class ObjectBaseResponse extends TemplateResponse implements ICache
     private static function flagsLine(int $mask) : ?string
     {
         $flags = [];
-        foreach (Lang::gameObject('goFlags') as $bit => $str)
+        foreach (Lang::gameobject('goFlags') as $bit => $str)
             if ($mask & $bit)
                 $flags[] = $str;
         if ($mask & 0x20)                                   // GO_FLAG_NODESPAWN
-            $flags[] = Lang::gameObject('noDespawn');
+            $flags[] = Lang::gameobject('noDespawn');
 
-        return $flags ? Lang::gameObject('flags').Lang::main('colon').implode(', ', $flags) : null;
+        return $flags ? Lang::gameobject('flags').Lang::main('colon').implode(', ', $flags) : null;
     }
 
     /** the AI or script line of the infobox, as upstream words it */
@@ -1040,7 +1040,7 @@ class ObjectBaseResponse extends TemplateResponse implements ICache
         if (!$desc)
         {
             $desc  = Lang::meta('description', 'genPage', $keywords);
-            $desc .= ' '.Lang::gameObject('unkPosition');
+            $desc .= ' '.Lang::gameobject('unkPosition');
         }
 
         if ($this->metaReqSkill)
@@ -1048,7 +1048,7 @@ class ObjectBaseResponse extends TemplateResponse implements ICache
 
         if ($_ = $this->subject->getField('typeCat'))
         {
-            if ($_ = Lang::gameObject('cat', $_))
+            if ($_ = Lang::gameobject('cat', $_))
             {
                 $keywords[] = $_;
                 $desc .= ' '.Lang::meta('inCategory', [$_]);
@@ -1106,7 +1106,7 @@ class ObjectBaseResponse extends TemplateResponse implements ICache
             }
 
             $wait  = $n['delay'] ? DateTime::formatTimeElapsed($n['delay'] * 1000) : '0';
-            $out[] = Lang::gameObject('transportStop', [$where ?: Lang::nf((float)$n['posX'], 1).', '.Lang::nf((float)$n['posY'], 1), $wait]);
+            $out[] = Lang::gameobject('transportStop', [$where ?: Lang::nf((float)$n['posX'], 1).', '.Lang::nf((float)$n['posY'], 1), $wait]);
         }
 
         return $out;
@@ -1141,41 +1141,41 @@ class ObjectBaseResponse extends TemplateResponse implements ICache
             case GO_TYPE_DOOR:
             case GO_TYPE_BUTTON:
                 if ($r['data0'])
-                    $out[] = Lang::gameObject('startsOpen');
+                    $out[] = Lang::gameobject('startsOpen');
                 $autoClose = $r['data2'];
                 break;
             case GO_TYPE_CHEST:
                 if ($r['data3'])
-                    $out[] = Lang::gameObject('despawnOnUse');
+                    $out[] = Lang::gameobject('despawnOnUse');
                 break;
             case GO_TYPE_TRAP:
-                if ($_ = Lang::exist('gameObject', 'trapTypes', (string)$r['data4']))
+                if ($_ = Lang::exist('gameobject', 'trapTypes', (string)$r['data4']))
                     $out[] = $_;
                 // GameObject::Update(): no diameter is a 3 yd battleground trap if its cooldown is 3, else never triggers by proximity
                 if ($r['data2'])
-                    $out[] = Lang::gameObject('trapRadius', [Lang::nf($r['data2'] / 2, 1)]);
+                    $out[] = Lang::gameobject('trapRadius', [Lang::nf($r['data2'] / 2, 1)]);
                 else if ($r['data5'] == 3)
-                    $out[] = Lang::gameObject('trapRadius', [Lang::nf(3)]);
+                    $out[] = Lang::gameobject('trapRadius', [Lang::nf(3)]);
                 // ...and falls back to 4s without one
                 $cooldown  = $r['data5'] ?: 4;
                 $autoClose = $r['data6'];
                 if ($r['data9'])
-                    $out[] = Lang::gameObject('stealthed');
+                    $out[] = Lang::gameobject('stealthed');
                 if ($r['data11'])
-                    $out[] = Lang::gameObject('invisible');
+                    $out[] = Lang::gameobject('invisible');
                 break;
             case GO_TYPE_GOOBER:
                 if ($r['data5'])
-                    $out[] = Lang::gameObject('despawnOnUse');
+                    $out[] = Lang::gameobject('despawnOnUse');
                 $autoClose = $r['data3'];
                 $cooldown  = $r['data6'];
                 break;
         }
 
         if ($cooldown > 0)
-            $out[] = Lang::gameObject('cooldown', [DateTime::formatTimeElapsed($cooldown * 1000)]);
+            $out[] = Lang::gameobject('cooldown', [DateTime::formatTimeElapsed($cooldown * 1000)]);
         if ($autoClose > 0)
-            $out[] = Lang::gameObject('autoClose', [DateTime::formatTimeElapsedFloat($autoClose)]);
+            $out[] = Lang::gameobject('autoClose', [DateTime::formatTimeElapsedFloat($autoClose)]);
 
         $t = (int)$r['type'];
         $d = fn(int $n) : int => (int)$r['data'.$n];
@@ -1185,20 +1185,20 @@ class ObjectBaseResponse extends TemplateResponse implements ICache
             case GO_TYPE_CHEST:
                 // Player::SendLoot() / GameObject::GetLootRecipient(): loot goes round robin, master looter, ...
                 if ($d(15))
-                    $out[] = Lang::gameObject('groupLoot');
+                    $out[] = Lang::gameobject('groupLoot');
                 break;
             case GO_TYPE_TRAP:
                 // GameObject::GetLevelForTarget()
                 if ($d(1))
-                    $out[] = Lang::gameObject('trapLevel', [$d(1)]);
+                    $out[] = Lang::gameobject('trapLevel', [$d(1)]);
                 // GameObject::Update(): the first check is delayed by startDelay seconds
                 if ($d(7))
-                    $out[] = Lang::gameObject('startDelay', [DateTime::formatTimeElapsed($d(7) * 1000)]);
+                    $out[] = Lang::gameobject('startDelay', [DateTime::formatTimeElapsed($d(7) * 1000)]);
                 break;
             case GO_TYPE_CHAIR:
                 // GameObject::Use(): one seat per slot, sat on at UNIT_STAND_STATE_SIT_LOW_CHAIR + height
                 if ($d(0))
-                    $out[] = Lang::gameObject('chairSeats', [$d(0)]);
+                    $out[] = Lang::gameobject('chairSeats', [$d(0)]);
                 if ($_ = Lang::unit('bytes1', 0, UNIT_STAND_STATE_SIT_LOW_CHAIR + $d(1)))
                     $out[] = Lang::npcExtra('standState').Lang::main('colon').$_;
                 break;
@@ -1209,63 +1209,63 @@ class ObjectBaseResponse extends TemplateResponse implements ICache
             case GO_TYPE_SPELL_FOCUS:
                 // Trinity::GameObjectFocusCheck
                 if ($d(1))
-                    $out[] = Lang::gameObject('focusRadius', [$d(1)]);
+                    $out[] = Lang::gameobject('focusRadius', [$d(1)]);
                 break;
             case GO_TYPE_CAMERA:
                 if ($d(1))
-                    $out[] = Lang::gameObject('cinematic', [$d(1)]);
+                    $out[] = Lang::gameobject('cinematic', [$d(1)]);
                 break;
             case GO_TYPE_MO_TRANSPORT:
                 // TransportMgr::GeneratePath()
                 if ($d(1))
-                    $out[] = Lang::gameObject('transportSpeed', [$d(1), $d(2)]);
+                    $out[] = Lang::gameobject('transportSpeed', [$d(1), $d(2)]);
                 if ($d(8))
-                    $out[] = Lang::gameObject('canBeStopped');
+                    $out[] = Lang::gameobject('canBeStopped');
                 // aowow - custom: where it waits, and for how long
                 if ($_ = $this->transportStops($d(0)))
-                    $out[] = Lang::gameObject('transportStops').Lang::main('colon').'[ul][li]'.implode('[/li][li]', $_).'[/li][/ul]';
+                    $out[] = Lang::gameobject('transportStops').Lang::main('colon').'[ul][li]'.implode('[/li][li]', $_).'[/li][/ul]';
                 break;
             case GO_TYPE_TRANSPORT:
                 // aowow - custom: GameObject::GetTransportPeriod() - TransportMgr keeps the entry's last TransportAnimation.dbc TimeIndex
                 if ($_ = (int)DB::Aowow()->selectCell('SELECT MAX(`timeIndex`) FROM ::transportanimation WHERE `transportId` = %i', $this->typeId))
-                    $out[] = Lang::gameObject('transportPeriod', [DateTime::formatTimeElapsedFloat($_)]);
+                    $out[] = Lang::gameobject('transportPeriod', [DateTime::formatTimeElapsedFloat($_)]);
                 break;
             case GO_TYPE_RITUAL:
                 // GameObject::Use(): the spell goes off once this many players have clicked it
                 if ($d(0))
-                    $out[] = Lang::gameObject('ritualCasters', [$d(0)]);
+                    $out[] = Lang::gameobject('ritualCasters', [$d(0)]);
                 if ($d(6))
-                    $out[] = Lang::gameObject('ritualGrouped');
+                    $out[] = Lang::gameobject('ritualGrouped');
                 break;
             case GO_TYPE_SPELLCASTER:
                 if ($d(2))
-                    $out[] = Lang::gameObject('partyOnly');
+                    $out[] = Lang::gameobject('partyOnly');
                 break;
             case GO_TYPE_FISHINGHOLE:
                 // Trinity::NearestGameObjectFishingHole
                 if ($d(0))
-                    $out[] = Lang::gameObject('fishingRadius', [$d(0)]);
+                    $out[] = Lang::gameobject('fishingRadius', [$d(0)]);
                 break;
             case GO_TYPE_DESTRUCTIBLE_BUILDING:
                 // GameObject::Create() / ModifyHealth(): damaged once health drops to damagedNumHits
                 if ($d(0) + $d(5))
-                    $out[] = Lang::gameObject('buildingHp', [$d(0) + $d(5), $d(5)]);
+                    $out[] = Lang::gameobject('buildingHp', [$d(0) + $d(5), $d(5)]);
                 break;
         }
 
         // GameObjectTemplate::GetCharges(): despawns after this many uses
         if (in_array($t, [GO_TYPE_GUARDPOST, GO_TYPE_SPELLCASTER]) && $d(1))
-            $out[] = Lang::gameObject('charges', [$d(1)]);
+            $out[] = Lang::gameobject('charges', [$d(1)]);
 
         // GameObjectTemplate::GetServerOnly(): GameObject::IsNeverVisible() hides it from every client
         $serverOnly = [GO_TYPE_GENERIC => 2, GO_TYPE_TRAP => 8, GO_TYPE_SPELL_FOCUS => 3, GO_TYPE_AURA_GENERATOR => 6];
         if (isset($serverOnly[$t]) && $d($serverOnly[$t]))
-            $out[] = Lang::gameObject('serverOnly');
+            $out[] = Lang::gameobject('serverOnly');
 
         // GameObjectTemplate::IsUsableMounted()
         $mounted = [GO_TYPE_QUESTGIVER => 8, GO_TYPE_TEXT => 3, GO_TYPE_GOOBER => 17, GO_TYPE_SPELLCASTER => 3];
         if ($t == GO_TYPE_MAILBOX || (isset($mounted[$t]) && $d($mounted[$t])))
-            $out[] = Lang::gameObject('usableMounted');
+            $out[] = Lang::gameobject('usableMounted');
 
         // GameObject::ActivateToQuest(): a chest, goober or generic object sparkles for a player who has the quest in its template
         // in progress, or still needs the object for a quest objective (Player::HasQuestForGO())
@@ -1305,28 +1305,28 @@ class ObjectBaseResponse extends TemplateResponse implements ICache
                 // GameObject::Use(): a goober with its quest not in progress only shows its page or gossip and starts its event;
                 // it does not activate, cast its spell or give credit
                 if ($t == GO_TYPE_GOOBER && in_array($tplQuestId, $questIds))
-                    $out[] = Lang::gameObject('questOnly', ['[quest='.$tplQuestId.']']);
+                    $out[] = Lang::gameobject('questOnly', ['[quest='.$tplQuestId.']']);
 
-                $out[] = Lang::gameObject('questSparkle', [Lang::concat(array_map(fn($x) => '[quest='.$x.']', $questIds), Lang::CONCAT_OR)]);
+                $out[] = Lang::gameobject('questSparkle', [Lang::concat(array_map(fn($x) => '[quest='.$x.']', $questIds), Lang::CONCAT_OR)]);
             }
         }
 
         // GameObjectTemplate::CannotBeUsedUnderImmunity(); every chest is, which is not worth a line on each of them
         $noImmune = [GO_TYPE_DOOR => 3, GO_TYPE_BUTTON => 4, GO_TYPE_QUESTGIVER => 5, GO_TYPE_GOOBER => 11, GO_TYPE_FLAGSTAND => 5, GO_TYPE_FLAGDROP => 3];
         if (isset($noImmune[$t]) && $d($noImmune[$t]))
-            $out[] = Lang::gameObject('noImmune');
+            $out[] = Lang::gameobject('noImmune');
 
         // GameObjectTemplate::IsIgnoringLOSChecks(): the spells it casts skip the line of sight check unless losOK is set
         $losOK = [GO_TYPE_BUTTON => 8, GO_TYPE_QUESTGIVER => 7, GO_TYPE_CHEST => 10, GO_TYPE_GOOBER => 16, GO_TYPE_FLAGSTAND => 7];
         if (isset($losOK[$t]) && $d($losOK[$t]))
-            $out[] = Lang::gameObject('needsLos');
+            $out[] = Lang::gameobject('needsLos');
 
         if ($r['size'] > 0 && $r['size'] != 1)
             $out[] = Lang::npcExtra('scale', [Lang::nf($r['size'], 2)]);
 
         // the cast bar text while using it, and the cursor the client shows over it
         if ($r['castBarCaption'])
-            $out[] = Lang::gameObject('castBar').Lang::main('colon').Util::htmlEscape($r['castBarCaption']);
+            $out[] = Lang::gameobject('castBar').Lang::main('colon').Util::htmlEscape($r['castBarCaption']);
         if ($r['IconName'])
             $out[] = Lang::npcExtra('cursor').Lang::main('colon').Util::htmlEscape($r['IconName']);
 
@@ -1334,9 +1334,9 @@ class ObjectBaseResponse extends TemplateResponse implements ICache
         $kits = [];
         for ($i = 0; $i < 4; $i++)
             if ($r['artkit'.$i])
-                $kits[] = Lang::gameObject('artKit', [$i, $r['artkit'.$i]]);
+                $kits[] = Lang::gameobject('artKit', [$i, $r['artkit'.$i]]);
         if ($kits)
-            $out[] = Lang::gameObject('artKits').Lang::main('colon').implode(', ', $kits);
+            $out[] = Lang::gameobject('artKits').Lang::main('colon').implode(', ', $kits);
 
         // GameObject::Create(): IsInfiniteGameObject() / IsLargeGameObject() override the map's visibility range
         if ($vis = GameObjectList::getVisibilityType($r))
