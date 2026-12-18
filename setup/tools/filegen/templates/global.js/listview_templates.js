@@ -412,7 +412,7 @@ Listview.templates = {
 
                     if (item.id) {
                         if (item.name.charAt(0) == '@')     // aowow - don't create link on icon for ref loot
-                            $WH.ae(i, Icon.create(g_items.getIcon(item.id), this.iconSize ?? 1, null, null, num, qty));
+                            $WH.ae(i, Icon.create(g_items.getIcon(item.id), this.iconSize ?? 1, null, item.name.indexOf('@REFERENCE: ') == 0 ? this.getItemLink(item) : null, num, qty));   // aowow - custom: reference rows link their loot table (upstream: null)
                         else
                             $WH.ae(i, g_items.createIcon(item.id, (this.iconSize == null ? 1 : this.iconSize), num, qty));
                     }
@@ -949,6 +949,9 @@ Listview.templates = {
         ],
 
         getItemLink: function(item) {
+            if (item.name.indexOf('@REFERENCE: ') == 0)     // aowow - custom: reference loot rows open their loot table (upstream: javascript:;)
+                return '?loot=reference.' + item.id;
+
             return item.name.charAt(0) == '@' ? 'javascript:;' : '?item=' + item.id;
         },
 
