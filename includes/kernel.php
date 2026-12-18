@@ -142,6 +142,9 @@ spl_autoload_register(function (string $class) : void
         case __NAMESPACE__.'\LoadingScreen':                // aowow - custom
             require_once 'includes/components/LoadingScreen/LoadingScreen.class.php';
             break;
+        case __NAMESPACE__.'\ItemSubClass':                 // aowow - custom
+            require_once 'includes/components/ItemSubClass/ItemSubClass.class.php';
+            break;
         case __NAMESPACE__.'\ShapeshiftForm':               // aowow - custom
             require_once 'includes/components/ShapeshiftForm/ShapeshiftForm.class.php';
             break;

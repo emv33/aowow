@@ -2469,6 +2469,17 @@ $lang = array(
             "Schlachtfelder",           null,                       "Scherbenwelt",             "Arenen",                   "Nordend"
         )
     ),
+    'itemSubClass' => array(                                // aowow - custom: ItemSubClass.dbc
+        'title'         => "Item Subclasses",
+        'singular'      => "Item subclass",
+        'notFound'      => "This item subclass doesn't exist.",
+        'id'            => "Class.subclass",
+        'itemClass'     => "Item class",
+        'tooltipName'   => "Tooltip name",
+        'skill'         => "Skill",
+        'classes'       => "Usable by",
+        'items'         => "Items"
+    ),
     'loadingScreen' => array(                               // aowow - custom: LoadingScreens.dbc
         'title'         => "Loading Screens",
         'singular'      => "Loading screen",

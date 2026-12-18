@@ -77,6 +77,7 @@ class Lang
     private static array $form;                            // aowow - custom
     private static array $attribute;                       // aowow - custom
     private static array $loadingScreen;                   // aowow - custom
+    private static array $itemSubClass;                    // aowow - custom
     private static array $spawns;                          // aowow - custom
     private static array $rawRow;
     private static array $dataIntegrity;
@@ -446,7 +447,7 @@ class Lang
         return self::game('rep', Game::getReputationLevelForPoints($pts));
     }
 
-    public static function getRequiredItems(int $class, int $mask, bool $short = true) : string
+    public static function getRequiredItems(int $class, int $mask, bool $short = true, ?callable $callback = null) : string   // aowow - custom: $callback, to link each subclass (upstream: no callback)
     {
         if (!in_array($class, [ITEM_CLASS_MISC, ITEM_CLASS_ARMOR, ITEM_CLASS_WEAPON]))
             return '';
@@ -484,7 +485,7 @@ class Lang
         if (!$tmp && $class == ITEM_CLASS_WEAPON)
             return self::spell('cat', -11, 1, 6);
 
-        return self::concat($tmp, self::CONCAT_NONE);
+        return self::concat($tmp, self::CONCAT_NONE, $callback);
     }
 
     public static function getStances(int $stanceMask, ?callable $callback = null) : string   // aowow - custom: $callback, to link each form (upstream: no callback)

@@ -2318,7 +2318,8 @@ class SpellBaseResponse extends TemplateResponse implements ICache
             return;
 
         $tip  = 'Class: '.$class.'<br />SubClass: '.Util::asHex($subClass);
-        $text = Lang::getRequiredItems($class, $subClass, false);
+        // aowow - custom: each subclass links to its ?itemsubclass page
+        $text = Lang::getRequiredItems($class, $subClass, false, fn(string $name, int $sub) : string => '<a href="'.ItemSubClass::url($class, $sub).'">'.$name.'</a>');
 
         if ($invType)
         {

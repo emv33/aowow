@@ -399,6 +399,12 @@ class ItemBaseResponse extends TemplateResponse implements ICache
         // id
         $infobox[] = Lang::item('id') . $this->typeId;
 
+        // aowow - custom: its item_template class / subclass, on its own page
+        $iscClass = $this->subject->getField('classBak');
+        $iscSub   = $this->subject->getField('subClassBak');
+        if ($iscName = ItemSubClass::name($iscClass, $iscSub))
+            $infobox[] = Lang::itemSubClass('singular').Lang::main('colon').'[url='.ItemSubClass::url($iscClass, $iscSub).']'.$iscName.'[/url]';
+
         // aowow - custom start: the item stat types it carries and the schools of its damage, each on its own page
         $mods = [];
         for ($i = 1; $i <= 10; $i++)
