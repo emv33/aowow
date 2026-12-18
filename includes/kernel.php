@@ -145,6 +145,15 @@ spl_autoload_register(function (string $class) : void
         case __NAMESPACE__.'\ItemSubClass':                 // aowow - custom
             require_once 'includes/components/ItemSubClass/ItemSubClass.class.php';
             break;
+        case __NAMESPACE__.'\LootTable':                    // aowow - custom
+            require_once 'includes/components/LootTable/LootTable.class.php';
+            break;
+        case __NAMESPACE__.'\ServerString':                 // aowow - custom
+            require_once 'includes/components/ServerString/ServerString.class.php';
+            break;
+        case __NAMESPACE__.'\ClassLevelStats':              // aowow - custom
+            require_once 'includes/components/ClassLevelStats/ClassLevelStats.class.php';
+            break;
         case __NAMESPACE__.'\ShapeshiftForm':               // aowow - custom
             require_once 'includes/components/ShapeshiftForm/ShapeshiftForm.class.php';
             break;

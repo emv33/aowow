@@ -319,6 +319,10 @@ class ZoneBaseResponse extends TemplateResponse implements ICache
         // id
         $infobox[] = Lang::zone('id') . $this->typeId;
 
+        // aowow - custom: its loot tables, each on its own page
+        if ($_ = LootTable::infoboxLine(['fishing', $this->typeId]))
+            $infobox[] = $_;
+
         // original name
         if (Lang::getLocale() != Locale::EN)
             $infobox[] = Util::ucFirst(Lang::lang(Locale::EN->value) . Lang::main('colon')) . '[copy button=false]'.$this->subject->getField('name_loc0').'[/copy][/li]';

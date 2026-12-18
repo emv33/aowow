@@ -113,6 +113,10 @@ class MailBaseResponse extends TemplateResponse implements ICache
         // id
         $infobox[] = Lang::mail('id') . $this->typeId;
 
+        // aowow - custom: its loot tables, each on its own page
+        if ($_ = LootTable::infoboxLine(['mail', $this->typeId]))
+            $infobox[] = $_;
+
         if ($infobox)
             $this->infobox = new InfoboxMarkup($infobox, ['allow' => Markup::CLASS_STAFF, 'dbpage' => true], 'infobox-contents0');
 

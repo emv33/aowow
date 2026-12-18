@@ -3381,6 +3381,10 @@ class SpellBaseResponse extends TemplateResponse implements ICache
         // id
         $infobox[] = Lang::spell('id') . $this->typeId;
 
+        // aowow - custom: its loot tables, each on its own page
+        if ($_ = LootTable::infoboxLine(['spell', $this->typeId]))
+            $infobox[] = $_;
+
         // icon
         if ($_ = $this->subject->getField('iconId'))
         {

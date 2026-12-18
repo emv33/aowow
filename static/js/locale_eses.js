@@ -985,7 +985,10 @@ var mn_database = [
     [128, 'Item Stat Types', '?itemmods', null, {requiredAccess: 1726}],    // aowow - custom
     [129, 'Game Tips', '?gametips', null, {requiredAccess: 1726}],    // aowow - custom
     [130, 'Loading Screens', '?loadingscreens', null, {requiredAccess: 1726}],    // aowow - custom
-    [131, 'Item Subclasses', '?itemsubclasses', null, {requiredAccess: 1726}]    // aowow - custom
+    [131, 'Item Subclasses', '?itemsubclasses', null, {requiredAccess: 1726}],    // aowow - custom
+    [132, 'Loot Tables', '?loots', null, {requiredAccess: 1726}],    // aowow - custom
+    [133, 'Server Strings', '?serverstrings', null, {requiredAccess: 1726}],    // aowow - custom
+    [134, 'Class Level Stats', '?classlevelstats', null, {requiredAccess: 1726}]    // aowow - custom
 ];
 
 var mn_guides = [
@@ -5581,6 +5584,19 @@ var LANG = {
         15: "Transport"
     },
     transport_notspawned: "not spawned",
+    loottable_table:      "Table",                   // aowow - custom start: ?loots
+    loottable_entries:    "Entries",
+    loottable_rows:       "Rows",
+    loottable_refs:       "References",
+    loottable_usedby:     "Used by",
+    loottable_unused:     "unused",
+    loottable_chance:     "Chance",
+    loottable_maxcount:   "Count",
+    loottable_group:      "Group",                   // aowow - custom end
+    serverstring_text:    "Text",                    // aowow - custom: ?serverstrings
+    classlevelstat_basehp:   "Base health",          // aowow - custom start: ?classlevelstats
+    classlevelstat_basemana: "Base mana",
+    classlevelstat_xp:       "Experience to next level",   // aowow - custom end
     itemsubclass_class:   "Item class",              // aowow - custom start: ?itemsubclasses
     itemsubclass_skill:   "Skill",                   // aowow - custom end
     loadingscreen_view:   "view",                    // aowow - custom start: ?loadingscreens

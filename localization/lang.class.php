@@ -78,6 +78,9 @@ class Lang
     private static array $attribute;                       // aowow - custom
     private static array $loadingScreen;                   // aowow - custom
     private static array $itemSubClass;                    // aowow - custom
+    private static array $lootTable;                       // aowow - custom
+    private static array $serverString;                    // aowow - custom
+    private static array $classLevelStats;                 // aowow - custom
     private static array $spawns;                          // aowow - custom
     private static array $rawRow;
     private static array $dataIntegrity;

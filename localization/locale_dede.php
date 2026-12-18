@@ -2479,6 +2479,44 @@ $lang = array(
         'skill'         => "Skill",
         'classes'       => "Usable by"
     ),
+    'lootTable' => array(                                   // aowow - custom: *_loot_template
+        'title'         => "Loot Tables",
+        'singular'      => "Loot table",
+        'notFound'      => "This loot table doesn't exist.",
+        'table'         => "Table",
+        'entry'         => "Entry",
+        'rows'          => "Rows",
+        'unused'        => "Not used by anything",
+        'usedBy'        => "Used by",
+        'references'    => "References",
+        'referencedBy'  => "Referenced by",
+        'link'          => "Loot table",
+        'kinds'         => array(
+            'creature'      => "Creature loot",         'gameobject'    => "Object loot",           'item'          => "Item contents",
+            'disenchant'    => "Disenchanting",         'prospecting'   => "Prospecting",           'milling'       => "Milling",
+            'pickpocketing' => "Pickpocketing",         'skinning'      => "Skinning",              'fishing'       => "Fishing",
+            'mail'          => "Mail attachments",      'spell'         => "Spell loot",            'reference'     => "Reference loot"
+        )
+    ),
+    'serverString' => array(                                // aowow - custom: trinity_string
+        'title'         => "Server Strings",
+        'singular'      => "Server string",
+        'notFound'      => "This server string doesn't exist.",
+        'id'            => "Entry",
+        'locales'       => "Translations",
+        'locale'        => "Locale",
+        'text'          => "Text",
+        'default'       => "Default"
+    ),
+    'classLevelStats' => array(                             // aowow - custom: player_classlevelstats, player_levelstats
+        'title'         => "Class Level Stats",
+        'singular'      => "Class level stats",
+        'notFound'      => "There are no stats for this class at this level.",
+        'attributes'    => "Attributes by race",
+        'prev'          => "Previous level",
+        'next'          => "Next level",
+        'link'          => "Per level stats"
+    ),
     'loadingScreen' => array(                               // aowow - custom: LoadingScreens.dbc
         'title'         => "Loading Screens",
         'singular'      => "Loading screen",

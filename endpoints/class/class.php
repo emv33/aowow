@@ -395,10 +395,11 @@ class ClassBaseResponse extends TemplateResponse implements ICache
         foreach ($levels as $lv)
         {
             [$hp, $mana] = $stats[$lv] ?? [0, 0];
-            $tbl .= '[tr][td]'.$lv.'[/td][td]'.($xp[$lv] ?? 0 ? number_format($xp[$lv]) : '-').'[/td][td]'.($hp ?: '-').'[/td][td]'.($mana ?: '-').'[/td][/tr]';
+            $lvCell = isset($stats[$lv]) ? '[url='.ClassLevelStats::url($classId, $lv).']'.$lv.'[/url]' : $lv;   // aowow - custom: each level on its own page
+            $tbl .= '[tr][td]'.$lvCell.'[/td][td]'.($xp[$lv] ?? 0 ? number_format($xp[$lv]) : '-').'[/td][td]'.($hp ?: '-').'[/td][td]'.($mana ?: '-').'[/td][/tr]';
         }
 
-        return new Markup('[pad][h3][toggler=hidden id=level-curve]'.Lang::levelCurve('levelCurve').'[/toggler][/h3][div=hidden id=level-curve clear=left][table class=grid]'.$tbl.'[/table][/div]',
+        return new Markup('[pad][h3][toggler=hidden id=level-curve]'.Lang::levelCurve('levelCurve').'[/toggler][/h3][div=hidden id=level-curve clear=left][table class=grid]'.$tbl.'[/table]'.($stats ? '[url=?classlevelstats#class-'.$classId.']'.Lang::classLevelStats('link').'[/url]' : '').'[/div]',
                           ['allow' => Markup::CLASS_ADMIN], 'level-curve-generic');
     }
     // aowow - custom end

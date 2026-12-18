@@ -405,6 +405,10 @@ class ItemBaseResponse extends TemplateResponse implements ICache
         if ($iscName = ItemSubClass::name($iscClass, $iscSub))
             $infobox[] = Lang::itemSubClass('singular').Lang::main('colon').'[url='.ItemSubClass::url($iscClass, $iscSub).']'.$iscName.'[/url]';
 
+        // aowow - custom: its loot tables, each on its own page
+        if ($_ = LootTable::infoboxLine(['item', $this->typeId], ['prospecting', $this->typeId], ['milling', $this->typeId], ['disenchant', $this->subject->getField('disenchantId')]))
+            $infobox[] = $_;
+
         // aowow - custom start: the item stat types it carries and the schools of its damage, each on its own page
         $mods = [];
         for ($i = 1; $i <= 10; $i++)
