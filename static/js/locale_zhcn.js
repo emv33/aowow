@@ -5625,9 +5625,7 @@ var LANG = {
         15: "Transport"
     },
     transport_notspawned: "not spawned",
-    loottable_table:      "Table",                   // aowow - custom start: ?loots
-    loottable_entries:    "Entries",
-    loottable_rows:       "Rows",
+    loottable_rows:       "Rows",                    // aowow - custom start: ?loots
     loottable_refs:       "References",
     loottable_usedby:     "Used by",
     loottable_unused:     "unused",

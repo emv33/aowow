@@ -64,7 +64,7 @@ class LootBaseResponse extends TemplateResponse implements ICache
         $colon = Lang::main('colon');
 
         $infobox   = [];
-        $infobox[] = Lang::lootTable('table').$colon.'[url=?loots='.$kind.']'.LootTable::KINDS[$kind].'[/url]';
+        $infobox[] = Lang::lootTable('table').$colon.'[url=?loots#'.$kind.']'.LootTable::KINDS[$kind].'[/url]';
         $infobox[] = Lang::lootTable('entry').$colon.$entry;
         $infobox[] = Lang::lootTable('rows').$colon.$counts['rows'];
         if (!$counts['owners'])
@@ -110,7 +110,7 @@ class LootBaseResponse extends TemplateResponse implements ICache
                 'data'       => $data,
                 'id'         => 'references',
                 'name'       => Lang::lootTable('references'),
-                'hiddenCols' => ['table', 'entries', 'rows', 'items', 'references', 'owners']
+                'hiddenCols' => ['rows', 'items', 'references', 'owners']
             ), 'loottable', 'loottable'));
         }
 
@@ -126,7 +126,7 @@ class LootBaseResponse extends TemplateResponse implements ICache
                     'data'       => $data,
                     'id'         => 'referenced-by',
                     'name'       => Lang::lootTable('referencedBy'),
-                    'hiddenCols' => ['table', 'entries', 'rows', 'items', 'references', 'owners']
+                    'hiddenCols' => ['rows', 'items', 'references', 'owners']
                 ), 'loottable', 'loottable'));
         }
         else if ([$type, $conditions] = LootTable::ownerConditions($kind, $entry))

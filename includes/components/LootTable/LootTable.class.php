@@ -98,17 +98,6 @@ class LootTable
         return $links ? Lang::lootTable('link').Lang::main('colon').implode(', ', $links) : null;
     }
 
-    /** @return array kind => number of entries, for the tables the world DB has */
-    public static function entryCounts() : array
-    {
-        $out = [];
-        foreach (self::KINDS as $kind => $tbl)
-            if (self::isAvailable($kind))
-                $out[$kind] = (int)DB::World()->selectCell('SELECT COUNT(DISTINCT `Entry`) FROM %n', $tbl);
-
-        return $out;
-    }
-
     /**
      * every entry of a table
      *

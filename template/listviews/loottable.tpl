@@ -36,15 +36,6 @@ return {
                 return lt.name;
             }
         },
-        {
-            id: 'table',
-            name: LANG.loottable_table,
-            type: 'text',
-            align: 'left',
-            width: '30%',
-            value: 'table'
-        },
-        numCol('entries',    LANG.loottable_entries, '12%'),
         numCol('rows',       LANG.loottable_rows,    '10%'),
         numCol('items',      LANG.tab_items,         '10%'),
         numCol('references', LANG.loottable_refs,    '10%'),
@@ -79,11 +70,7 @@ return {
         numCol('group',    LANG.loottable_group,    '8%')
     ],
 
-    // a row of the table list leads on to its entries, any other to the entry's own page
     getItemLink: function(lt) {
-        if (lt.table)
-            return '?loots=' + lt.kind;
-
         return '?loot=' + lt.kind + '.' + lt.id;
     }
 }
