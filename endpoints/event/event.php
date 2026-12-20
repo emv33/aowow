@@ -452,7 +452,7 @@ class EventBaseResponse extends TemplateResponse implements ICache
         if (self::hasTable('game_event_condition'))
         {
             $cnd = DB::World()->selectAssoc(
-               'SELECT `condition_id`, `req_num`, `max_world_state`, `done_world_state`, `description`
+               'SELECT `condition_id`, `req_num`, `max_world_state_field`, `done_world_state_field`, `description`
                 FROM   game_event_condition WHERE `eventEntry` = %i ORDER BY `condition_id` ASC',
                 $this->typeId
             ) ?: [];
@@ -463,8 +463,8 @@ class EventBaseResponse extends TemplateResponse implements ICache
                 $value = Lang::eventExtra('required', [(string)(float)$c['req_num']]);
 
                 // the two world states are what the client's progress bar actually reads
-                $maxWS  = (int)$c['max_world_state'];
-                $doneWS = (int)$c['done_world_state'];
+                $maxWS  = (int)$c['max_world_state_field'];
+                $doneWS = (int)$c['done_world_state_field'];
                 if ($maxWS || $doneWS)
                     $value .= ' [small class=q0]'.Lang::eventExtra('worldStates', [$doneWS, $maxWS]).'[/small]';
 
