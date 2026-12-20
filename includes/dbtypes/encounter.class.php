@@ -29,14 +29,15 @@ class EncounterList extends DBTypeList
     public static int    $contribute = CONTRIBUTE_NONE;
 
     protected array  $dbNames  = ['World'];
+    protected string $idColumn = 'entry';
 
     public const int CREDIT_KILL_CREATURE = 0;
     public const int CREDIT_CAST_SPELL    = 1;
 
     private static ?bool $hasDBC = null;
 
-    // note: `id` is a select alias for the listview only - conditions must target `ie.entry`, as MySQL
-    // does not resolve select aliases in WHERE
+    // note: `id` is a select alias, which MySQL does not resolve in WHERE - conditions on `id` are
+    // pointed at $idColumn instead
     protected string $queryBase = 'SELECT ie.`entry` AS ARRAY_KEY, ie.`entry` AS "id", ie.* FROM instance_encounters ie';
     protected array  $queryOpts = array(
                         'ie' => ['o' => 'ie.`entry` ASC']

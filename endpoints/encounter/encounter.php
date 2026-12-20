@@ -33,7 +33,7 @@ class EncounterBaseResponse extends TemplateResponse implements ICache
 
     protected function generate() : void
     {
-        $this->subject = new EncounterList(array(['ie.entry', $this->typeId]));   // `id` is a select alias only; filter on the real column
+        $this->subject = new EncounterList(array(['ie.entry', $this->typeId]));
         if ($this->subject->error)
             $this->generateNotFound(Lang::game('encounter'), Lang::encounter('notFound'));
 

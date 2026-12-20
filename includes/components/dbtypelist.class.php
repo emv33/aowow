@@ -15,6 +15,7 @@ abstract class DBTypeList
     protected array  $dbNames   = ['Aowow'];                // multiple DBs in profiler
     protected string $queryBase = '';
     protected array  $queryOpts = [];
+    protected string $idColumn  = 'id';                     // aowow - custom: what a condition on `id` refers to; world DB tables name theirs differently
 
     private array $itrStack = [];
     private array $prefixes = [];
@@ -289,7 +290,7 @@ abstract class DBTypeList
         if ($err)                                           // more than one period
             return null;
         if (!$col)                                          // prefix not set, so everything is shifted to the left :/
-            return $this->prefixes['base'].'.'.$prefix;
+            return $this->prefixes['base'].'.'.($prefix == 'id' ? $this->idColumn : $prefix);
 
         if (!in_array($prefix, $this->prefixes))
         {

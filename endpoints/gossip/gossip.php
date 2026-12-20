@@ -116,7 +116,7 @@ class GossipBaseResponse extends TemplateResponse implements ICache
         $parents = DB::World()->selectCol('SELECT DISTINCT `MenuID` FROM gossip_menu_option WHERE `ActionMenuID` = %i AND `MenuID` <> %i', $this->typeId, $this->typeId) ?: [];
         if ($parents)
         {
-            $menus = new GossipList(array(['gm.MenuID', array_map('intVal', $parents)]));   // `id` is a select alias only; filter on the real column
+            $menus = new GossipList(array(['gm.MenuID', array_map('intVal', $parents)]));
             if (!$menus->error)
             {
                 $this->extendGlobalData($menus->getJSGlobals());

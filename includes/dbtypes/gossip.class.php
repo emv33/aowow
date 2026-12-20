@@ -23,12 +23,13 @@ class GossipList extends DBTypeList
     public static int    $contribute = CONTRIBUTE_NONE;
 
     protected array  $dbNames  = ['World'];
+    protected string $idColumn = 'MenuID';
 
     private ?array $sources     = null;                     // menuId => [type => ids]; filled on demand
     private  array $parentMenus = [];                       // menuId => [menuIds] - only for menus no entity opens, directly or through a chain
 
-    // note: `id` is a select alias for the listview only - conditions must target `gm.MenuID`, as MySQL
-    // does not resolve select aliases in WHERE
+    // note: `id` is a select alias, which MySQL does not resolve in WHERE - conditions on `id` are
+    // pointed at $idColumn instead
     protected string $queryBase = 'SELECT gm.`MenuID` AS ARRAY_KEY, gm.`MenuID` AS "id" FROM gossip_menu gm';
     protected array  $queryOpts = array(
                         'gm'  => [['gmo'],                                  // always count the attached options
