@@ -2935,6 +2935,7 @@ $lang = array(
         'onNextMelee'   => "Siguiente cuerpo a cuerpo",
         'onNextRanged'  => "Velocidad de ataque",
         'currentArea'   => '&lt;área actual&gt;',
+        'currentPet'    => '&lt;mascota actual&gt;',
         'durabilityItems' => [-2 => '&lt;todos los objetos, equipados y en bolsas&gt;', -1 => '&lt;todos los objetos equipados&gt;'],
         'discovered'    => "Aprendido via descubrimiento",
         'extraItems'    => '%1$s: %2$s%% chance for more, up to %3$d extra time(s)',  // aowow - custom: skill_extra_item_template

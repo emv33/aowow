@@ -2935,6 +2935,7 @@ $lang = array(
         'onNextMelee'   => "Prochaine attaque en mêlée",
         'onNextRanged'  => "Vitesse d'attaque",
         'currentArea'   => '&lt;current area&gt;',
+        'currentPet'    => '&lt;familier actuel&gt;',
         'durabilityItems' => [-2 => '&lt;tous les objets, équipés et dans les sacs&gt;', -1 => '&lt;tous les objets équipés&gt;'],
         'discovered'    => "Appris via une découverte",
         'extraItems'    => '%1$s: %2$s%% chance for more, up to %3$d extra time(s)',  // aowow - custom: skill_extra_item_template

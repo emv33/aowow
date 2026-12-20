@@ -2934,6 +2934,7 @@ $lang = array(
         'onNextMelee'   => "Nächster Nahkampf",
         'onNextRanged'  => "Angriffstempo",
         'currentArea'   => '&lt;Momentanes Gebiet&gt;',
+        'currentPet'    => '&lt;Aktuelles Tier&gt;',
         'durabilityItems' => [-2 => '&lt;Alle Gegenstände, angelegt und in Taschen&gt;', -1 => '&lt;Alle angelegten Gegenstände&gt;'],
         'discovered'    => "Durch Geistesblitz erlernt",
         'extraItems'    => '%1$s: %2$s%% chance for more, up to %3$d extra time(s)',  // aowow - custom: skill_extra_item_template

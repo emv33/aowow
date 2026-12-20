@@ -2935,6 +2935,7 @@ $lang = array(
         'onNextMelee'   => "Следующая атака",
         'onNextRanged'  => "Скорость атаки",
         'currentArea'   => '&lt;current area&gt;',
+        'currentPet'    => '&lt;текущий питомец&gt;',
         'durabilityItems' => [-2 => '&lt;все предметы, надетые и в сумках&gt;', -1 => '&lt;все надетые предметы&gt;'],
         'discovered'    => "Изучается путём освоения местности",
         'extraItems'    => '%1$s: %2$s%% chance for more, up to %3$d extra time(s)',  // aowow - custom: skill_extra_item_template
