@@ -4110,12 +4110,17 @@ class SpellBaseResponse extends TemplateResponse implements ICache
 
     private function effectJumpHeight(int $effIdOrAura, int $effMin, int $effMax, int $effMV, int &$effMVB) : array
     {
-        // MiscValue / MiscValueB bound the arc height in yards x10 (Spell::CalculateJumpSpeeds)
-        if ($_ = Util::createNumRange($effMV / 10, $effMVB / 10) . Lang::spell('_distUnit') . ' ' . Lang::spell('_arcHeight'))
+        // MiscValue / MiscValueB bound the arc height in yards x10, an unset bound falls back to 0.5 / 1000 yards (Spell::CalculateJumpSpeeds)
+        if ($effMV || $effMVB)
         {
+            $min = $effMV  ? $effMV  / 10 : 0.5;
+            $max = $effMVB ? $effMVB / 10 : 1000;
+            $_   = ($max > $min ? $min . Lang::game('valueDelim') . $max : $min) . Lang::spell('_distUnit') . ' ' . Lang::spell('_arcHeight');
+
             $nameMV = $this->fmtStaffTip($_, 'MiscValue: '.$effMV.' / MiscValueB: '.$effMVB);
-            $effMVB = 0;                                    // prevent default display
         }
+
+        $effMVB = 0;                                        // prevent default display
 
         return [$nameMV ?? null, null, null, null];
     }
