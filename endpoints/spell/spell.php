@@ -3660,8 +3660,43 @@ class SpellBaseResponse extends TemplateResponse implements ICache
 
     private function effectMVSpellMechanicMask(int $effIdOrAura, int $effMin, int $effMax, int $effMV, int $effMVB) : array
     {
-        if ($_ = array_intersect_key(Lang::game('me'), Util::mask2bits($effMV, 1)))
-            $nameMV = $this->fmtStaffTip(Lang::concat($_, Lang::CONCAT_NONE), 'MiscValue: '.Util::asHex($effMV));
+        // the misc value is no mechanic mask (SpellInfo::_LoadImmunityInfo): a few values grant a fixed set of immunities, otherwise single bits
+        // grant immunity to an aura type; what the core hardcodes for single spells is left out
+        $lossOfControl = Util::mask2bits(IMMUNE_TO_MOVEMENT_IMPAIRMENT_AND_LOSS_CONTROL_MASK);
+        $ccAuras       = [SPELL_AURA_MOD_STUN, SPELL_AURA_MOD_DECREASE_SPEED, SPELL_AURA_MOD_ROOT, SPELL_AURA_MOD_CONFUSE, SPELL_AURA_MOD_FEAR];
+
+        $mechanics = $auras = $effects = [];
+        switch ($effMV)
+        {
+            case 96:
+            case 1557:
+            case 1630:
+                [$mechanics, $auras] = [$lossOfControl, $ccAuras];
+                break;
+            case 1614:
+            case 1694:
+                [$effects, $auras] = [[SPELL_EFFECT_ATTACK_ME], [SPELL_AURA_MOD_TAUNT]];
+                break;
+            case 477:
+            case 1733:
+                if (!$effMin && !$effMax)
+                    [$mechanics, $auras, $effects] = [$lossOfControl, $ccAuras, [SPELL_EFFECT_KNOCK_BACK, SPELL_EFFECT_KNOCK_BACK_DEST]];
+                break;
+        }
+
+        if (!$auras)
+            foreach ([10 => SPELL_AURA_MOD_STUN, 1 => SPELL_AURA_TRANSFORM, 6 => SPELL_AURA_MOD_DECREASE_SPEED, 0 => SPELL_AURA_MOD_ROOT, 2 => SPELL_AURA_MOD_CONFUSE, 9 => SPELL_AURA_MOD_FEAR, 7 => SPELL_AURA_MOD_DISARM] as $bit => $aura)
+                if ($effMV & (1 << $bit))
+                    $auras[] = $aura;
+
+        $names = array_merge(
+            array_map(fn($x) => Lang::game('me', $x), $mechanics),
+            array_map(fn($x) => Lang::spell('auras', $x), $auras),
+            array_map(fn($x) => Lang::spell('effects', $x), $effects)
+        );
+
+        if ($names = array_filter($names))
+            $nameMV = $this->fmtStaffTip(Lang::concat($names, Lang::CONCAT_NONE), 'MiscValue: '.Util::asHex($effMV));
 
         return [$nameMV ?? null, null, null, null];
     }
