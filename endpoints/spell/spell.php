@@ -2570,8 +2570,7 @@ class SpellBaseResponse extends TemplateResponse implements ICache
                     SPELL_AURA_MOD_POWER_REGEN_PERCENT,                     SPELL_AURA_MOD_INCREASE_ENERGY_PERCENT,                 SPELL_AURA_OBS_MOD_POWER,                               SPELL_AURA_PERIODIC_ENERGIZE,
                     SPELL_AURA_MOD_INCREASE_ENERGY,                         SPELL_AURA_MOD_POWER_REGEN,                             SPELL_AURA_POWER_BURN
                         => $this->effectMVPowerType(...),
-                    SPELL_AURA_MOUNTED,                                     SPELL_AURA_TRANSFORM,                                   SPELL_AURA_CHANGE_MODEL_FOR_ALL_HUMANOIDS,              SPELL_AURA_X_RAY,
-                    SPELL_AURA_MOD_FAKE_INEBRIATE
+                    SPELL_AURA_MOUNTED,                                     SPELL_AURA_TRANSFORM,                                   SPELL_AURA_CHANGE_MODEL_FOR_ALL_HUMANOIDS,              SPELL_AURA_X_RAY
                         => $this->effectMVCreature(...),
                     SPELL_AURA_PHASE
                         => fn() => [$this->fmtStaffTip(Util::asHex($effMV), 'MiscValue: '.$effMV), null, null, null],
