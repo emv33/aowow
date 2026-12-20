@@ -83,13 +83,16 @@ class LegacyScript
     private array  $jsGlobals = [];
     private string $gridCss   = '';
     private string $tbl       = '';
-    private array  $strings   = [];                         // db_script_string, keyed by entry; only fetched if a TALK row needs it
-    private array  $goEntries = [];                         // gameobject spawn guid => entry; RESPAWN_GAMEOBJECT points at a spawn, not a template
+    private array  $strings    = [];                        // broadcast_text, keyed by id; only fetched if a TALK row needs it
+    private array  $goEntries  = [];                        // gameobject spawn guid => entry; the object commands point at a spawn, not a template
+    private array  $npcEntries = [];                        // creature spawn guid => entry; so does CALLSCRIPT_TO_UNIT
+    private array  $place      = [];                        // [mapId, areaId, floor] the script is known to run at, if any
 
     public function __construct(public readonly int $srcType, public readonly int $srcId, array $miscData = [])
     {
         $this->uid   = $miscData['uid']   ?? 'legacy-script-'.$this->srcType.'-'.$this->srcId;
         $this->title = $miscData['title'] ?? '';
+        $this->place = $miscData['place'] ?? [];
 
         $this->rows  = $this->fetchRows();
     }
@@ -260,30 +263,28 @@ class LegacyScript
                 'x'         => (float)($r['x']         ?? 0),
                 'y'         => (float)($r['y']         ?? 0),
                 'z'         => (float)($r['z']         ?? 0),
-                'o'         => (float)($r['o']         ?? 0)
+                'o'         => (float)($r['o']         ?? 0),
+                'Comment'   => $r['Comment'] ?? ''
             );
 
         return $out;
     }
 
-    /** SCRIPT_COMMAND_TALK points `dataint` at db_script_string, which not every core still has */
-    private function fetchStrings(array $entries) : array
+    /** SCRIPT_COMMAND_TALK points `dataint` at broadcast_text; both gendered variants are shown if they differ */
+    private function fetchStrings(array $ids) : array
     {
-        if (!$entries || !self::tableExists('db_script_string'))
+        if (!$ids)
             return [];
 
         $loc  = Lang::getLocale();
-        $rows = DB::World()->selectAssoc('SELECT * FROM db_script_string WHERE `entry` IN %in', $entries) ?: [];
+        $rows = DB::World()->selectAssoc('SELECT `ID` AS ARRAY_KEY, `Text`, `Text1` FROM broadcast_text WHERE `ID` IN %in', $ids) ?: [];
+        $tr   = $loc == Locale::EN ? [] : (DB::World()->selectAssoc('SELECT `ID` AS ARRAY_KEY, `Text`, `Text1` FROM broadcast_text_locale WHERE `ID` IN %in AND `locale` = %s', $ids, $loc->json()) ?: []);
+
+        $texts = fn(?array $r) : array => array_unique(array_filter([(string)($r['Text'] ?? ''), (string)($r['Text1'] ?? '')], fn($x) => $x !== ''));
 
         $out = [];
-        foreach ($rows as $r)
-        {
-            $text = (string)($r['content_default'] ?? '');
-            if ($loc != Locale::EN && !empty($r['content_loc'.$loc->value]))
-                $text = (string)$r['content_loc'.$loc->value];
-
-            $out[(int)$r['entry']] = $text;
-        }
+        foreach ($rows as $id => $r)
+            $out[$id] = $texts($tr[$id] ?? null) ?: $texts($r);
 
         return $out;
     }
@@ -307,18 +308,22 @@ class LegacyScript
             return true;
         }
 
-        $talkIds = $goGuids = [];
+        $talkIds = $goGuids = $npcGuids = [];
         foreach ($this->rows as $r)
         {
             if ($r['command'] == self::CMD_TALK && $r['dataint'] > 0)
                 $talkIds[] = $r['dataint'];
-            else if ($r['command'] == self::CMD_RESPAWN_GAMEOBJECT && $r['datalong'] > 0)
+            else if (in_array($r['command'], [self::CMD_RESPAWN_GAMEOBJECT, self::CMD_OPEN_DOOR, self::CMD_CLOSE_DOOR]) && $r['datalong'] > 0)
                 $goGuids[] = $r['datalong'];
+            else if ($r['command'] == self::CMD_CALLSCRIPT_TO_UNIT && $r['datalong'] > 0)
+                $npcGuids[] = $r['datalong'];
         }
 
         $this->strings = $this->fetchStrings($talkIds);
         if ($goGuids)
             $this->goEntries = DB::World()->selectCol('SELECT `guid` AS ARRAY_KEY, `id` FROM gameobject WHERE `guid` IN %in', $goGuids) ?: [];
+        if ($npcGuids)
+            $this->npcEntries = DB::World()->selectCol('SELECT `guid` AS ARRAY_KEY, `id` FROM creature WHERE `guid` IN %in', $npcGuids) ?: [];
 
         $this->tbl     = $this->buildTable();
 
@@ -333,7 +338,8 @@ class LegacyScript
 
         foreach ($this->rows as $r)
         {
-            if ($r['x'] || $r['y'] || $r['z'])
+            $pos = $this->position($r);
+            if ($pos !== '')
                 $hasPos = true;
 
             // aowow - custom: the row's dev comment (event_scripts / waypoint_scripts `Comment`)
@@ -344,7 +350,7 @@ class LegacyScript
             $rows[] = array(
                 $r['delay'] ? Lang::formatTime($r['delay'] * 1000) : Lang::legacyScript('instantly'),
                 $this->describe($r),
-                ($r['x'] || $r['y'] || $r['z']) ? '[small class=q0]'.sprintf('%.1f, %.1f, %.1f', $r['x'], $r['y'], $r['z']).'[/small]' : '',
+                $pos,
                 $comment !== '' ? '[small class=q0]'.self::escapeText($comment).'[/small]' : ''
             );
         }
@@ -395,6 +401,29 @@ class LegacyScript
         return str_replace('[', '\\[', $text);
     }
 
+    /** the row's coordinates, linked to the zone map where the map they are on is known */
+    private function position(array $r) : string
+    {
+        // the search radius of a cast sits in `x`
+        if ($r['command'] == self::CMD_CAST_SPELL || (!$r['x'] && !$r['y'] && !$r['z']))
+            return '';
+
+        $coords = '[small class=q0]'.sprintf('%.1f, %.1f, %.1f', $r['x'], $r['y'], $r['z']).'[/small]';
+
+        [$mapId, $areaId, $floor] = $this->place ?: [null, 0, -1];
+        if ($r['command'] == self::CMD_TELEPORT_TO && !($r['datalong2'] & 0x1))
+            [$mapId, $areaId, $floor] = [$r['datalong'], 0, -1];
+
+        if ($mapId === null || !($zp = WorldPosition::toZonePos($mapId, $r['x'], $r['y'], $areaId, $floor)))
+            return $coords;
+
+        $zp   = WorldPosition::checkZonePos($zp);
+        $area = (int)$zp['areaId'];
+        $pins = sprintf('%03d%03d', (int)round($zp['posX'] * 10), (int)round($zp['posY'] * 10));
+
+        return '[lightbox=map zone='.$area.($zp['floor'] > 1 ? ' floor='.($zp['floor'] - 1) : '').' pins='.$pins.']'.ZoneList::getName($area).'[/lightbox] '.$coords;
+    }
+
     /** turn one row into readable markup, linking every id the command points at */
     private function describe(array $r) : string
     {
@@ -403,39 +432,63 @@ class LegacyScript
         $dl2 = $r['datalong2'];
         $di  = $r['dataint'];
 
+        // Map::ScriptsProcess()
+        $flags = match ($cmd)
+        {
+            self::CMD_TALK        => [$dl2 & 0x1 ? 'byPlayer'  : null],
+            self::CMD_EMOTE       => [$dl2 & 0x1 ? 'asState'   : null],
+            self::CMD_KILL_CREDIT => [$dl2 & 0x1 ? 'group'     : null],
+            self::CMD_REMOVE_AURA => [$dl2 & 0x1 ? 'fromSource' : 'fromTarget'],
+            self::CMD_CAST_SPELL  => [($dl2 != 4 ? $di & 0x1 : $di < 0) ? 'triggered' : null],
+            self::CMD_PLAY_SOUND  => [$dl2 & 0x1 ? 'toPlayer'  : null, $dl2 & 0x2 ? 'byDistance' : null],
+            self::CMD_LOAD_PATH   => [$dl2       ? 'repeating' : null],
+            self::CMD_KILL        => [$di == 1   ? 'noCorpse'  : null],
+            default               => []
+        };
+
+        $teleported = Lang::legacyScript('flags', $dl2 & 0x1 ? 'creature' : 'player');
+
         $out = match ($cmd)
         {
-            self::CMD_TALK                 => Lang::legacyScript('cmd', 'talk', [$this->talkText($di)]),
+            self::CMD_TALK                 => Lang::legacyScript('cmd', 'talk', [Lang::legacyScript('talkTypes', $dl) ?? '#'.$dl, $this->talkText($di)]),
             self::CMD_EMOTE                => Lang::legacyScript('cmd', 'emote', [$this->link(Type::EMOTE, $dl)]),
             self::CMD_FIELD_SET            => Lang::legacyScript('cmd', 'fieldSet', [$dl, $dl2]),
-            self::CMD_MOVE_TO              => Lang::legacyScript('cmd', 'moveTo', [Lang::formatTime($dl2)]),
+            self::CMD_MOVE_TO              => $dl2 ? Lang::legacyScript('cmd', 'moveTo', [Lang::formatTime($dl2)]) : Lang::legacyScript('cmd', 'moveToInstant'),
             self::CMD_FLAG_SET             => Lang::legacyScript('cmd', 'flagSet', [$dl, '0x'.strtoupper(dechex($dl2))]),
             self::CMD_FLAG_REMOVE          => Lang::legacyScript('cmd', 'flagRemove', [$dl, '0x'.strtoupper(dechex($dl2))]),
-            self::CMD_TELEPORT_TO          => Lang::legacyScript('cmd', 'teleportTo', [$dl]),                        // datalong is a mapId, not an areaId - nothing to link to
-            self::CMD_QUEST_EXPLORED       => Lang::legacyScript('cmd', 'questExplored', [$this->link(Type::QUEST, $dl), $dl2]),
+            self::CMD_TELEPORT_TO          => $dl2 & 0x1 ? Lang::legacyScript('cmd', 'teleportNear', [$teleported]) : Lang::legacyScript('cmd', 'teleportTo', [$teleported, $dl]),   // datalong is a mapId, not an areaId - nothing to link to; a creature stays on its map
+            self::CMD_QUEST_EXPLORED       => $dl2 ? Lang::legacyScript('cmd', 'questExplored', [$this->link(Type::QUEST, $dl), $dl2]) : Lang::legacyScript('cmd', 'questExploredAny', [$this->link(Type::QUEST, $dl)]),
             self::CMD_KILL_CREDIT          => Lang::legacyScript('cmd', 'killCredit', [$this->link(Type::NPC, $dl)]),
-            self::CMD_RESPAWN_GAMEOBJECT   => Lang::legacyScript('cmd', 'respawnObject', [isset($this->goEntries[$dl]) ? $this->link(Type::OBJECT, (int)$this->goEntries[$dl]) : Lang::legacyScript('spawnGuid', [$dl]), Lang::formatTime($dl2 * 1000)]),
+            self::CMD_RESPAWN_GAMEOBJECT   => Lang::legacyScript('cmd', 'respawnObject', [$this->spawnLink(Type::OBJECT, $dl), Lang::formatTime(max(5, $dl2) * 1000)]),
             self::CMD_TEMP_SUMMON_CREATURE => Lang::legacyScript('cmd', 'summonCreature', [$this->link(Type::NPC, $dl), Lang::formatTime($dl2)]),
-            self::CMD_OPEN_DOOR            => Lang::legacyScript('cmd', 'openDoor', [$this->link(Type::OBJECT, $dl), Lang::formatTime($dl2 * 1000)]),
-            self::CMD_CLOSE_DOOR           => Lang::legacyScript('cmd', 'closeDoor', [$this->link(Type::OBJECT, $dl), Lang::formatTime($dl2 * 1000)]),
+            self::CMD_OPEN_DOOR            => Lang::legacyScript('cmd', 'openDoor', [$this->spawnLink(Type::OBJECT, $dl), Lang::formatTime(max(15, $dl2) * 1000)]),
+            self::CMD_CLOSE_DOOR           => Lang::legacyScript('cmd', 'closeDoor', [$this->spawnLink(Type::OBJECT, $dl), Lang::formatTime(max(15, $dl2) * 1000)]),
             self::CMD_ACTIVATE_OBJECT      => Lang::legacyScript('cmd', 'activateObject'),
             self::CMD_REMOVE_AURA          => Lang::legacyScript('cmd', 'removeAura', [$this->link(Type::SPELL, $dl)]),
-            self::CMD_CAST_SPELL           => Lang::legacyScript('cmd', 'castSpell', [$this->link(Type::SPELL, $dl)]),
+            self::CMD_CAST_SPELL           => Lang::legacyScript('cmd', 'castSpell', [$this->link(Type::SPELL, $dl), Lang::legacyScript('castTargets', $dl2, [$dl2 == 4 ? $this->link(Type::NPC, abs($di)) : '', $r['x']]) ?? '#'.$dl2]),
             self::CMD_PLAY_SOUND           => Lang::legacyScript('cmd', 'playSound', [$this->link(Type::SOUND, $dl)]),
             self::CMD_CREATE_ITEM          => Lang::legacyScript('cmd', 'createItem', [$this->link(Type::ITEM, $dl), max(1, $dl2)]),
             self::CMD_DESPAWN_SELF         => Lang::legacyScript('cmd', 'despawnSelf', [Lang::formatTime($dl)]),
             self::CMD_LOAD_PATH            => Lang::legacyScript('cmd', 'loadPath', [$dl]),
-            self::CMD_CALLSCRIPT_TO_UNIT   => Lang::legacyScript('cmd', 'callScript', [$dl, $dl2]),
+            self::CMD_CALLSCRIPT_TO_UNIT   => Lang::legacyScript('cmd', 'callScript', [Lang::legacyScript('srcTypes', $di == 2 ? self::SRC_WAYPOINT : self::SRC_EVENT, [$dl2]), $this->spawnLink(Type::NPC, $dl)]),
             self::CMD_KILL                 => Lang::legacyScript('cmd', 'kill'),
-            self::CMD_ORIENTATION          => Lang::legacyScript('cmd', 'orientation'),
+            self::CMD_ORIENTATION          => $dl & 0x1 ? Lang::legacyScript('cmd', 'faceTarget') : Lang::legacyScript('cmd', 'orientation', [round($r['o'], 2)]),
             self::CMD_EQUIP                => Lang::legacyScript('cmd', 'equip', [$dl]),
             self::CMD_MODEL                => Lang::legacyScript('cmd', 'model', [$dl]),
             self::CMD_CLOSE_GOSSIP         => Lang::legacyScript('cmd', 'closeGossip'),
             self::CMD_PLAYMOVIE            => Lang::legacyScript('cmd', 'playMovie', [$dl]),
-            self::CMD_MOVEMENT             => Lang::legacyScript('cmd', 'movement', [$dl, $dl2]),
+            self::CMD_MOVEMENT             => match ($dl)
+            {
+                1       => Lang::legacyScript('cmd', 'moveRandom', [$dl2]),    // RANDOM_MOTION_TYPE
+                2       => Lang::legacyScript('cmd', 'movePath', [$di]),       // WAYPOINT_MOTION_TYPE
+                default => Lang::legacyScript('cmd', 'movement')               // ScriptsProcess() idles the creature first and knows no other type
+            },
             self::CMD_PLAY_ANIMKIT         => Lang::legacyScript('cmd', 'playAnimKit', [$dl]),
             default                        => Lang::legacyScript('cmd', 'unknown', [$cmd, $dl, $dl2, $di])
         };
+
+        if ($flags = array_filter($flags))
+            $out .= ' [small class=q0]('.implode(', ', array_map(fn($x) => Lang::legacyScript('flags', $x), $flags)).')[/small]';
 
         // spell_scripts rows are bound to one effect of the spell; the other tables have no such column
         if ($r['effIndex'] !== null)
@@ -449,10 +502,10 @@ class LegacyScript
         if ($entry <= 0)
             return Lang::legacyScript('noText');
 
-        if (!isset($this->strings[$entry]))                  // core still resolves it, we simply have no table to read it from
+        if (empty($this->strings[$entry]))
             return Lang::legacyScript('stringId', [$entry]);
 
-        return '[span class=q2]"'.UIText::format($this->strings[$entry], Lang::FMT_MARKUP).'"[/span]';
+        return implode(' / ', array_map(fn($x) => '[span class=q2]"'.UIText::format($x, Lang::FMT_MARKUP).'"[/span]', $this->strings[$entry]));
     }
 
     /** markup link plus the jsGlobal that makes it render with a name instead of an id */
@@ -468,6 +521,15 @@ class LegacyScript
         }
 
         return '[b]'.$id.'[/b]';
+    }
+
+    /** as link(), for commands that name a spawn instead of a template */
+    private function spawnLink(int $type, int $guid) : string
+    {
+        $spawn = Lang::legacyScript('spawnGuid', [$guid]);
+        $entry = (int)(($type == Type::NPC ? $this->npcEntries : $this->goEntries)[$guid] ?? 0);
+
+        return $entry ? $this->link($type, $entry).' [small class=q0]('.$spawn.')[/small]' : $spawn;
     }
 
     private function renderGrid(array $th, array $rows, array $dropCols) : string
@@ -518,14 +580,15 @@ class LegacyScript
      * @param  array   $sources    [[srcType, srcId], ..]
      * @param  string  $uidPrefix  keeps the [toggler]/[div] ids unique across entities on one page
      * @param  array  &$jsGlobals  receives the globals referenced by the rendered commands
+     * @param  array   $place      [mapId, areaId, floor] the scripts run at, if known; links their positions to the map
      * @return ?Markup             null when none of the sources hold any rows
      */
-    public static function buildMarkupFor(array $sources, string $uidPrefix, ?array &$jsGlobals = []) : ?Markup
+    public static function buildMarkupFor(array $sources, string $uidPrefix, ?array &$jsGlobals = [], array $place = []) : ?Markup
     {
         $found = [];
         foreach ($sources as [$srcType, $srcId])
         {
-            $ls = new LegacyScript($srcType, $srcId, ['uid' => $uidPrefix.'-'.$srcType.'-'.$srcId]);
+            $ls = new LegacyScript($srcType, $srcId, ['uid' => $uidPrefix.'-'.$srcType.'-'.$srcId, 'place' => $place]);
             if ($ls->prepare())
                 $found[] = $ls;
         }

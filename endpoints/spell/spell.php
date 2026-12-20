@@ -165,8 +165,17 @@ class SpellBaseResponse extends TemplateResponse implements ICache
             foreach (LegacyScript::getEventIdsForSpell($this->typeId) as $eventId)
                 $lsSources[] = [LegacyScript::SRC_EVENT, $eventId];
 
+            // a spell sending an event is often tied to a spell focus: if that stands in one place only, the script runs there
+            $lsPlace = [];
+            if ($sfId = $this->subject->getField('spellFocusObject'))
+            {
+                $sfSpawns = DB::Aowow()->selectAssoc('SELECT DISTINCT s.`mapId`, s.`areaId`, s.`floor` FROM ::objects_spawns s JOIN ::objects o ON o.`id` = s.`typeId` WHERE o.`spellFocusId` = %i LIMIT 2', $sfId) ?: [];
+                if (count($sfSpawns) == 1)
+                    $lsPlace = array_map('intVal', array_values(current($sfSpawns)));
+            }
+
             $lsJSG = [];
-            $this->legacyScript = LegacyScript::buildMarkupFor($lsSources, 'lscript-spell-'.$this->typeId, $lsJSG);
+            $this->legacyScript = LegacyScript::buildMarkupFor($lsSources, 'lscript-spell-'.$this->typeId, $lsJSG, $lsPlace);
             $this->extendGlobalData($lsJSG);
         }
         // aowow - custom end
