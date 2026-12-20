@@ -3561,6 +3561,9 @@ class SpellBaseResponse extends TemplateResponse implements ICache
 
     private function effectMVQuest(int $effIdOrAura, int $effMin, int $effMax, int $effMV, int $effMVB) : array
     {
+        if (!$effMV)                                        // no id, the core does nothing
+            return [null, null, null, null];
+
         if ($_ = QuestList::makeLink($effMV))
             $nameMV = $_;
         else
@@ -3571,6 +3574,9 @@ class SpellBaseResponse extends TemplateResponse implements ICache
 
     private function effectMVEnchantment(int $effIdOrAura, int $effMin, int $effMax, int $effMV, int $effMVB) : array
     {
+        if (!$effMV)                                        // no id, the core does nothing
+            return [null, null, null, null];
+
         if ($_ = EnchantmentList::makeLink($effMV, cssClass: 'q2'))
             $nameMV = $_;
         else
@@ -3581,6 +3587,9 @@ class SpellBaseResponse extends TemplateResponse implements ICache
 
     private function effectMVGameobject(int $effIdOrAura, int $effMin, int $effMax, int $effMV, int $effMVB) : array
     {
+        if (!$effMV)                                        // no id, the core does nothing
+            return [null, null, null, null];
+
         if ($_ = GameobjectList::makeLink($effMV))
             $nameMV = $_;
         else
@@ -3591,7 +3600,9 @@ class SpellBaseResponse extends TemplateResponse implements ICache
 
     private function effectMVSkill(int $effIdOrAura, int $effMin, int $effMax, int $effMV, int $effMVB) : array
     {
-        if ($_ = SkillList::makeLink($effMV))
+        if (!$effMV)                                        // no skill line, the core does nothing
+            $nameMV = null;
+        else if ($_ = SkillList::makeLink($effMV))
             $nameMV = $_;
         else
             $nameMV = Util::ucFirst(Lang::game('skill')).' #'.$effMV;
@@ -3670,6 +3681,9 @@ class SpellBaseResponse extends TemplateResponse implements ICache
 
     private function effectMVSound(int $effIdOrAura, int $effMin, int $effMax, int &$effMV, int $effMVB) : array
     {
+        if (!$effMV)                                        // no sound, the core plays nothing
+            return [null, null, null, null];
+
         if (DB::Aowow()->selectCell('SELECT 1 FROM ::sounds WHERE `id` = %i', $effMV))
         {
             $markup = '[sound='.$effMV.']';
@@ -3782,7 +3796,9 @@ class SpellBaseResponse extends TemplateResponse implements ICache
             if ($cuRate = DB::World()->selectCell('SELECT `spell_rate` FROM reputation_reward_rate WHERE `spell_rate` <> 1 AND `faction` = %i', $effMV))
                 $values[3] = sprintf(Util::$dfnString, Lang::faction('customRewRate'), sprintf('%+d', ($cuRate - 1) * $effMin));
 
-        if ($_ = FactionList::makeLink($effMV))
+        if (!$effMV)                                        // no faction, the core does nothing
+            $nameMV = null;
+        else if ($_ = FactionList::makeLink($effMV))
             $nameMV = $_;
         else
             $nameMV = Util::ucFirst(Lang::game('faction')).' #'.$effMV;
