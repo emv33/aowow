@@ -292,71 +292,11 @@ class Game
                 if ($t['soundId'])
                     $soundIds[] = $t['soundId'];
 
-                $msg = Util::localizedString($t, 'text');
-                if (!$msg)
-                    continue;
-
-                // the gendered variants of a broadcast text, which each carry their own placeholders
-                $variants = explode(chr(31), $msg);
-                foreach ($variants as &$v)
+                if ($text = self::formatCreatureQuote($t, $asHTML ? Lang::FMT_HTML : Lang::FMT_MARKUP, $talkSource))
                 {
-                    // fixup .. either set %s for emotes or dont >.<
-                    if (in_array($t['talkType'], [2, 16]) && strpos($v, '%s') === false)
-                        $v = '%s '.$v;
-
-                    // fixup: bad case-insensitivity
-                    $v = UIText::format(str_replace('%S', '%s', $v), $asHTML ? Lang::FMT_HTML : Lang::FMT_MARKUP);
-
-                    if ($talkSource)
-                        $v = strtr($v, ['%%' => '%', '%s' => $talkSource]);
+                    $nQuotes++;
+                    $group[] = ['range' => $t['range'], 'text' => $text];
                 }
-                unset($v);
-
-                // convert [old, new] talkType to css compatible
-                $t['talkType'] = match ((int)$t['talkType'])
-                {
-                    0, 12   => 2,                           // say - yellow-ish
-                    1, 14   => 1,                           // yell - dark red
-                    2, 16,                                  // emote
-                    3, 41   => 4,                           // boss emote - orange
-                    4, 15,                                  // whisper
-                    5, 42   => 3,                           // boss whisper - pink-ish
-                    default => 2
-                };
-
-                // a caller that formats the line itself passes its arguments once, so every variant has to
-                // point at the same ones: the nth `%s` of a later variant becomes `%<n + prefix>$s`
-                if (count($variants) > 1 && !$talkSource)
-                {
-                    $skip = $t['talkType'] != 4 ? 1 : 0;    // the prefix takes the first argument
-                    foreach (array_slice($variants, 1, null, true) as $i => $v)
-                    {
-                        $n = $skip;
-                        $variants[$i] = preg_replace_callback('/%[%s]/', fn($m) => $m[0] == '%s' ? '%'.(++$n).'$s' : $m[0], $v);
-                    }
-                }
-                $msg = implode(' / ', $variants);
-
-                // prefix
-                $prefix = '';
-                if ($t['talkType'] != 4)
-                    $prefix = ($talkSource ?: '%s').' '.Lang::npc('textTypes', $t['talkType']).Lang::main('colon').($t['lang'] ? '['.Lang::game('languages', $t['lang']).'] ' : ' ');
-
-                // aowow - custom: the row's dev comment, after the line; the page formats the line once more, so a '%' of its own is doubled
-                $comment = trim((string)($t['comment'] ?? ''));
-
-                if ($asHTML)
-                    $msg = '<div><span class="s'.$t['talkType'].'">'.$prefix.($t['range'] ? sprintf(Util::$dfnString, Lang::npc('textRanges', $t['range']), $msg) : $msg).'</span>'.($comment !== '' ? ' <small class="q0">'.str_replace('%', '%%', Util::htmlEscape($comment)).'</small>' : '').'</div>';
-                else
-                    $msg = '[div][span class=s'.$t['talkType'].']'.$prefix.html_entity_decode($msg).'[/span][/div]';
-
-                $line = array(
-                    'range'  => $t['range'],
-                    'text'   => $msg
-                );
-
-                $nQuotes++;
-                $group[] = $line;
             }
 
             if ($group)
@@ -364,6 +304,60 @@ class Game
         }
 
         return [$quotes, $nQuotes, $soundIds];
+    }
+
+    // aowow - custom: formats every gendered variant of a text (joined by chr(31)) and appends the row's dev comment (upstream: one variant, no comment)
+    public static function formatCreatureQuote(array $bctData, int $fmt, string $talkSource = '') : ?string
+    {
+        if (!($msg = Util::localizedString($bctData, 'text')))
+            return null;
+
+        // the gendered variants of a broadcast text, which each carry their own placeholders
+        $variants = explode(chr(31), $msg);
+        foreach ($variants as &$v)
+        {
+            // fixup .. either set %s for emotes or dont >.<
+            if (in_array($bctData['talkType'], [2, 16]) && strpos($v, '%s') === false)
+                $v = '%s '.$v;
+
+            // fixup: bad case-insensitivity
+            $v = UIText::format(str_replace('%S', '%s', $v), $fmt);
+
+            if ($talkSource)
+                $v = strtr($v, ['%%' => '%', '%s' => $talkSource]);
+        }
+        unset($v);
+
+        // convert [old, new] talkType to css compatible
+        self::fixTalkType($bctData['talkType']);
+
+        // a caller that formats the line itself passes its arguments once, so every variant has to
+        // point at the same ones: the nth `%s` of a later variant becomes `%<n + prefix>$s`
+        if (count($variants) > 1 && !$talkSource)
+        {
+            $skip = $bctData['talkType'] != 4 ? 1 : 0;      // the prefix takes the first argument
+            foreach (array_slice($variants, 1, null, true) as $i => $v)
+            {
+                $n = $skip;
+                $variants[$i] = preg_replace_callback('/%[%s]/', function($m) use (&$n) { return $m[0] == '%s' ? '%'.(++$n).'$s' : $m[0]; }, $v);
+            }
+        }
+        $msg = implode(' / ', $variants);
+
+        // prefix
+        $prefix = '';
+        if ($bctData['talkType'] != 4)
+            $prefix = ($talkSource ?: '%s').' '.Lang::npc('textTypes', $bctData['talkType']).Lang::main('colon').($bctData['lang'] ? '['.Lang::game('languages', $bctData['lang']).'] ' : ' ');
+
+        // the row's dev comment, after the line; the page formats the line once more, so a '%' of its own is doubled
+        $comment = trim((string)($bctData['comment'] ?? ''));
+
+        return match ($fmt)
+        {
+            Lang::FMT_HTML   => '<div><span class="s'.$bctData['talkType'].'">'.$prefix.(!empty($bctData['range']) ? sprintf(Util::$dfnString, Lang::npc('textRanges', $bctData['range']), $msg) : $msg).'</span>'.($comment !== '' ? ' <small class="q0">'.str_replace('%', '%%', Util::htmlEscape($comment)).'</small>' : '').'</div>',
+            Lang::FMT_MARKUP => '[div][span class=s'.$bctData['talkType'].']'.$prefix.html_entity_decode($msg).'[/span][/div]',
+            default          => $prefix.$msg
+        };
     }
 
     public static function skinningSkillForCreatureLevel(int $level) : int
@@ -473,6 +467,20 @@ class Game
         }
 
         return $x;
+    }
+
+    public static function fixTalkType(int &$tt) : void
+    {
+        $tt = match ($tt)
+        {
+            0, 12   => 2,                                   // say - yellow-ish
+            1, 14   => 1,                                   // yell - dark red
+            2, 16,                                          // emote
+            3, 41   => 4,                                   // boss emote - orange
+            4, 15,                                          // whisper
+            5, 42   => 3,                                   // boss whisper - pink-ish
+            default => 2
+        };
     }
 }
 

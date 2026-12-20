@@ -691,9 +691,15 @@ trait spawnHelper
                 foreach ($wPoints as $i => $p)
                 {
                     $label = [Lang::npc('waypoint').Lang::main('colon').$p['point']];
+                    $color = $wpIdx;
 
                     if ($p['wait'])
+                    {
                         $label[] = Lang::npc('wait').Lang::main('colon').DateTime::formatTimeElapsedFloat($p['wait']);
+                        // MO Transports generaly only have one spawn, so we can freely use icon colors to mark their stops
+                        if (self::$type == Type::OBJECT)    // aowow - custom: creature waypoints have waits too and need the color to tell their paths apart (upstream: always)
+                            $color = 3;
+                    }
                     if (!empty($p['arrivalEventId']))       // gameobjects
                         $label[] = 'on arrival: emit event #'.$p['arrivalEventId'];
                     if (!empty($p['departureEventId']))     // gameobjects
@@ -703,7 +709,7 @@ trait spawnHelper
 
                     $opts = array(                          // \0 doesn't get printed and tricks Util::toJSON() into handling this as a string .. i feel slightly dirty now
                         'label' => "\0$<br /><span class=\"q0\">".implode('<br />', $label).'</span>',
-                        'type'  => $wpIdx
+                        'type'  => $color
                     );
 
                     // aowow - custom: a waypoint pin, unlike every other pin here, has nowhere else to link to - give it the full route
