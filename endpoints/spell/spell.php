@@ -510,10 +510,13 @@ class SpellBaseResponse extends TemplateResponse implements ICache
 
     private function tabModifies() : ?Listview
     {
+        if (!($familyId = $this->subject->getField('spellFamilyId')))
+            return null;
+
         $sub = [];
         $conditions = [
             ['s.typeCat', [-9], '!'],                       // GM (-9); also include uncategorized (0), NPC-Spell (-8)?; NPC includes totems, lightwell and others :/
-            ['s.spellFamilyId', $this->subject->getField('spellFamilyId')],
+            ['s.spellFamilyId', $familyId],
             &$sub
         ];
         $modifiesData = [];
@@ -532,7 +535,6 @@ class SpellBaseResponse extends TemplateResponse implements ICache
                 continue;
 
             $classSpells = $miscSpells = [];
-            $this->effects[$i]['modifies'] = [&$classSpells, &$miscSpells];
 
             $sub = [DB::OR, ['s.spellFamilyFlags1', $m1, '&'], ['s.spellFamilyFlags2', $m2, '&'], ['s.spellFamilyFlags3', $m3, '&']];
 
@@ -578,10 +580,8 @@ class SpellBaseResponse extends TemplateResponse implements ICache
                 $this->extendGlobalData($modSpells->getJSGlobals(GLOBALINFO_SELF | GLOBALINFO_RELATED));
             }
 
-            $classSpells = array_values($classSpells);
-            $miscSpells  = array_values($miscSpells);
-
-            unset($classSpells, $miscSpells);
+            if ($classSpells || $miscSpells)
+                $this->effects[$i]['modifies'] = [array_values($classSpells), array_values($miscSpells)];
         }
 
         if (!$modifiesData)
@@ -4156,18 +4156,14 @@ class SpellBaseResponse extends TemplateResponse implements ICache
     private function effectJumpHeight(int $effIdOrAura, int $effMin, int $effMax, int $effMV, int &$effMVB) : array
     {
         // MiscValue / MiscValueB bound the arc height in yards x10, an unset bound falls back to 0.5 / 1000 yards (Spell::CalculateJumpSpeeds)
-        if ($effMV || $effMVB)
-        {
-            $min = $effMV  ? $effMV  / 10 : 0.5;
-            $max = $effMVB ? $effMVB / 10 : 1000;
-            $_   = ($max > $min ? $min . Lang::game('valueDelim') . $max : $min) . Lang::spell('_distUnit') . ' ' . Lang::spell('_arcHeight');
+        $min = $effMV  ? $effMV  / 10 : 0.5;
+        $max = $effMVB ? $effMVB / 10 : 1000;
+        $_   = Util::createNumRange($min, $max) . Lang::spell('_distUnit') . ' ' . Lang::spell('_arcHeight');
 
-            $nameMV = $this->fmtStaffTip($_, 'MiscValue: '.$effMV.' / MiscValueB: '.$effMVB);
-        }
-
+        $nameMV = $this->fmtStaffTip($_, 'MiscValue: '.$effMV.' / MiscValueB: '.$effMVB);
         $effMVB = 0;                                        // prevent default display
 
-        return [$nameMV ?? null, null, null, null];
+        return [$nameMV, null, null, null];
     }
 
     private function effectJumpDist(int $effIdOrAura, int $effMin, int $effMax, int $effMV, int $effMVB) : array
