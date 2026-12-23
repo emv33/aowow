@@ -3,6 +3,22 @@ var ConditionList = new function() {
     var self = this,
         _conditions = null;
 
+    // the loot condition sources (CND_SRC_*_LOOT_TEMPLATE) and the kind ?loot=<kind>.<entry> knows their table by
+    var _lootKinds = {
+         1: 'creature',                                     // CND_SRC_CREATURE_LOOT_TEMPLATE
+         2: 'disenchant',                                   // CND_SRC_DISENCHANT_LOOT_TEMPLATE
+         3: 'fishing',                                      // CND_SRC_FISHING_LOOT_TEMPLATE
+         4: 'gameobject',                                   // CND_SRC_GAMEOBJECT_LOOT_TEMPLATE
+         5: 'item',                                         // CND_SRC_ITEM_LOOT_TEMPLATE
+         6: 'mail',                                         // CND_SRC_MAIL_LOOT_TEMPLATE
+         7: 'milling',                                      // CND_SRC_MILLING_LOOT_TEMPLATE
+         8: 'pickpocketing',                                // CND_SRC_PICKPOCKETING_LOOT_TEMPLATE
+         9: 'prospecting',                                  // CND_SRC_PROSPECTING_LOOT_TEMPLATE
+        10: 'reference',                                    // CND_SRC_REFERENCE_LOOT_TEMPLATE
+        11: 'skinning',                                     // CND_SRC_SKINNING_LOOT_TEMPLATE
+        12: 'spell'                                         // CND_SRC_SPELL_LOOT_TEMPLATE
+    };
+
     self.createCell = function(conditions)
     {
         if (!conditions)
@@ -325,7 +341,7 @@ var ConditionList = new function() {
 
                 let rand = $WH.rs();
 
-                buff += '[h3][toggler' + (k ? '=hidden' : '') + ' id=' + rand + ']' + $WH.sprintfa(src, srcGroup, srcEntry, srcId) + '[/toggler][/h3][div' + (k++ ? '=hidden' : '') + ' id=' + rand + ']';
+                buff += '[h3][toggler' + (k ? '=hidden' : '') + ' id=' + rand + ']' + $WH.sprintfa(src, srcGroup, srcEntry, srcId, _lootKinds[g] ?? '') + '[/toggler][/h3][div' + (k++ ? '=hidden' : '') + ' id=' + rand + ']';
 
                 // rows of one source mostly repeat a single comment; that one is shown once, distinct ones per condition
                 let comments = new Set();

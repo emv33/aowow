@@ -2574,7 +2574,7 @@ var g_condition_sources = {
      7: [['player', null],       'If the conditions are met, [item=$2] can be milled from [item=$1].'],
      8: [['player', null],       'If the conditions are met, [item=$2] can be picked from [npc=$1].'],
      9: [['player', null],       'If the conditions are met, [item=$2] can be prospected from [item=$1].'],
-    10: [['player', null],       'If the conditions are met, [item=$2] will be referenced in template #$1.'],
+    10: [['player', null],       'If the conditions are met, [item=$2] will be referenced in [url=?loot=reference.$1]template #$1[/url].'],  // aowow - custom: links ?loot (upstream: plain #$1)
     11: [['player', null],       'If the conditions are met, [item=$2] can be gathered from [npc=$1].'],
     12: [['player', null],       'If the conditions are met, casting [spell=$1] may also create [item=$2].'],
     13: [['target', 'caster'],   'Only a $T%:spell%; matching the conditions can be affected by [spell=$2].'],
@@ -2591,8 +2591,8 @@ var g_condition_sources = {
     24: [['caster', 'target'],   'If the conditions for the $Tspell%:%; are met, the [spell=$2] is allowed to proc.'],
     30: [['player', null],       'If the conditions are met, [url=?areatrigger=$2]Areatrigger #$2[/url] is allowed to trigger.']
 };
-// aowow - custom: a loot template (the id is $1) that no creature, object, item or quest refers to
-var g_condition_unowned_loot = 'If the conditions are met, [item=$2] can be found in loot template #$1, which nothing refers to.';
+// aowow - custom: a loot template (the id is $1, its table's kind $4) that no creature, object, item or quest refers to
+var g_condition_unowned_loot = 'If the conditions are met, [item=$2] can be found in [url=?loot=$4.$1]loot template #$1[/url], which nothing refers to.';
 
 var g_conditions = {
      0: 'Always $Ntrue:false;',

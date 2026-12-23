@@ -2527,7 +2527,7 @@ var g_condition_sources = {
      7: [['player', null],       'Si se cumplen las condiciones, [item=$2] puede obtenerse al moler [item=$1].'],
      8: [['player', null],       'Si se cumplen las condiciones, [item=$2] puede ser robado de [npc=$1].'],
      9: [['player', null],       'Si se cumplen las condiciones, [item=$2] puede obtenerse al prospectar [item=$1].'],
-    10: [['player', null],       'Si se cumplen las condiciones, [item=$2] será referenciado en la plantilla #$1.'],
+    10: [['player', null],       'Si se cumplen las condiciones, [item=$2] será referenciado en la [url=?loot=reference.$1]plantilla #$1[/url].'],  // aowow - custom: links ?loot (upstream: plain #$1)
     11: [['player', null],       'Si se cumplen las condiciones, [item=$2] puede obtenerse de [npc=$1].'],
     12: [['player', null],       'Si se cumplen las condiciones, lanzar [spell=$1] también puede crear [item=$2].'],
     13: [['target', 'caster'],   'Solo un $T%:spell%; que cumpla las condiciones puede ser afectado por [spell=$2].'],
@@ -2544,8 +2544,8 @@ var g_condition_sources = {
     24: [['caster', 'target'],   'Si se cumplen las condiciones para el hechizo, se permite que [spell=$2] se active.'],
     30: [['player', null],       'Si se cumplen las condiciones, se permite activar [url=?areatrigger=$2]Areatrigger #$2[/url].']
 };
-// aowow - custom: a loot template (the id is $1) that no creature, object, item or quest refers to
-var g_condition_unowned_loot = 'If the conditions are met, [item=$2] can be found in loot template #$1, which nothing refers to.';
+// aowow - custom: a loot template (the id is $1, its table's kind $4) that no creature, object, item or quest refers to
+var g_condition_unowned_loot = 'If the conditions are met, [item=$2] can be found in [url=?loot=$4.$1]loot template #$1[/url], which nothing refers to.';
 
 var g_conditions = {
      0: 'Siempre $Nverdadero:falso;',

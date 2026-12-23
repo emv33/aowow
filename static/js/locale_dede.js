@@ -2527,7 +2527,7 @@ var g_condition_sources = {
      7: [['Spieler', null],       'Wenn die Bedingung erfüllt ist kann [item=$2] beim Mahlen von [item=$1] gefunden werden.'],
      8: [['Spieler', null],       'Wenn die Bedingung erfüllt ist kann [item=$2] von [npc=$1] gestohlen werden.'],
      9: [['Spieler', null],       'Wenn die Bedingung erfüllt ist kann [item=$2] beim Sondieren von [item=$1] gefunden werden.'],
-    10: [['Spieler', null],       'Wenn die Bedingung erfüllt ist kann [item=$2] im Template #$1 referenziert werden.'],
+    10: [['Spieler', null],       'Wenn die Bedingung erfüllt ist kann [item=$2] im [url=?loot=reference.$1]Template #$1[/url] referenziert werden.'],  // aowow - custom: links ?loot (upstream: plain #$1)
     11: [['Spieler', null],       'Wenn die Bedingung erfüllt ist kann [item=$2] von [npc=$1] gesammelt werden.'],
     12: [['Spieler', null],       'Wenn die Bedingung erfüllt ist kann beim Wirken von [spell=$1] zusätzlich [item=$2] erzeugt werden.'],
     13: [['Ziel', 'Zauberer'],    'Nur ein $T% welches:% welcher; die Bedingung erfüllt, kann von [spell=$2] betroffen sein.'],
@@ -2544,8 +2544,8 @@ var g_condition_sources = {
     24: [['Zauberer', 'Ziel'],    'Wenn $Tder %:das %; die Bedingung erfüllt kann [spell=$2] auslösen.'],
     30: [['Spieler', null],       'Wenn die Bedingung erfüllt ist kann [url=?areatrigger=$2]Areatrigger #$2[/url] ausgelöst werden.']
 };
-// aowow - custom: a loot template (the id is $1) that no creature, object, item or quest refers to
-var g_condition_unowned_loot = 'If the conditions are met, [item=$2] can be found in loot template #$1, which nothing refers to.';
+// aowow - custom: a loot template (the id is $1, its table's kind $4) that no creature, object, item or quest refers to
+var g_condition_unowned_loot = 'If the conditions are met, [item=$2] can be found in [url=?loot=$4.$1]loot template #$1[/url], which nothing refers to.';
 
 var g_conditions = {
      0: 'Immer $Nwahr:falsch;',
