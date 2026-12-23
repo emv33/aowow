@@ -61,7 +61,8 @@ Listview.templates.condition = {
                 // most sources resolve group/entry through a g_* lookup; a gossip menu has none of its
                 // own (see GameText's owner column, which hands over the same pre-labelled name), so a
                 // row may carry a ready-made name instead of a lookup to find one in
-                var append = function(lookupName, urlPart, id, inlineName) {
+                // hrefId: what the url takes where that is not the id itself (a loot table's <kind>.<entry>)
+                var append = function(lookupName, urlPart, id, inlineName, hrefId) {
                     if (!inlineName && (!lookupName || !id))
                         return;
 
@@ -74,14 +75,14 @@ Listview.templates.condition = {
                     var name = (entry && entry[nameCol]) || inlineName;
 
                     if (name)
-                        Listview.templates.condition.appendLink(td, lookupName, id, entry, '?' + urlPart + '=' + id, name);
+                        Listview.templates.condition.appendLink(td, lookupName, id, entry, '?' + urlPart + '=' + (hrefId || id), name);
                     else
                         $WH.ae(td, $WH.ct('#' + id));
 
                     first = false;
                 };
 
-                append(cnd.grouplookup, cnd.groupurl, cnd.group, cnd.groupname);
+                append(cnd.grouplookup, cnd.groupurl, cnd.group, cnd.groupname, cnd.grouphref);
                 append(cnd.entrylookup, cnd.entryurl, cnd.entry, cnd.entryname);
 
                 if (first) {

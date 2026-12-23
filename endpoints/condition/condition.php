@@ -108,7 +108,11 @@ class ConditionBaseResponse extends TemplateResponse implements ICache
             $infobox[] = Lang::condition('source').Lang::main('colon').implode(" \u{2013} ", $resolved);
 
         if (!$src['group'] && $this->group)
-            $infobox[] = Lang::condition('srcGroup').Lang::main('colon').$this->group;
+        {
+            // a loot template no owner resolves for still is a table of its own
+            $kind = LootTable::kindForConditionSource($this->srcType);
+            $infobox[] = Lang::condition('srcGroup').Lang::main('colon').($kind && $this->group > 0 ? '[url='.LootTable::url($kind, $this->group).']'.LootTable::name($kind, $this->group).'[/url]' : $this->group);
+        }
 
         if (!$src['entry'] && $this->entry)
             $infobox[] = Lang::condition('srcEntry').Lang::main('colon').$this->entry;

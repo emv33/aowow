@@ -66,6 +66,16 @@ class LootTable
         return [$m[1], (int)$m[2]];
     }
 
+    /** the kind of the table a loot condition source (Conditions::SRC_*_LOOT_TEMPLATE) reads, or null for any other source */
+    public static function kindForConditionSource(int $srcType) : ?string
+    {
+        foreach (self::KINDS as $kind => $table)
+            if (Conditions::lootTableToConditionSource($table) == $srcType)
+                return $kind;
+
+        return null;
+    }
+
     public static function url(string $kind, int $entry) : string
     {
         return '?loot='.$kind.'.'.$entry;

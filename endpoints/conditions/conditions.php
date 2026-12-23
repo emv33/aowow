@@ -264,6 +264,15 @@ class ConditionsBaseResponse extends TemplateResponse implements ICache
                 $jsg[$grpType][$r['group']] = $r['group'];
             }
 
+            // a loot template no owner resolves for (every reference loot one, or one nothing refers to)
+            // still is a table of its own: name and link that instead of leaving the group out
+            if (!isset($row['groupname']) && !isset($row['grouplookup']) && $r['group'] > 0 && ($kind = LootTable::kindForConditionSource($r['srcType'])))
+            {
+                $row['groupname'] = LootTable::name($kind, $r['group']);
+                $row['groupurl']  = 'loot';
+                $row['grouphref'] = $kind.'.'.$r['group'];
+            }
+
             if ($r['srcType'] == Conditions::SRC_SMART_EVENT)
             {
                 // SourceId names the owner's type (0 creature, 1 gameobject, 2 areatrigger); anything else
